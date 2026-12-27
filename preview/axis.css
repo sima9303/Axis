@@ -1163,3 +1163,11 @@ html:not([data-editor="true"]) #conceptStrip,html:not([data-editor="true"]) .edi
 /* Dot Display identity: preserve room for the header controls. */
 .head .wordmark{flex:0 1 auto;min-width:0}.head .wordmark svg{width:clamp(154px,24vw,270px);height:auto;max-width:100%}.foot .wordmark svg{width:172px;height:auto;max-width:100%}
 @media(max-width:680px){.head .wordmark svg{width:clamp(125px,43vw,205px)}}
+
+/* 00.0.020 — keep the logo and 44px controls on one row at compact widths. */
+@media (max-width: 360px) {
+  .head { flex-wrap: nowrap; gap: 8px; }
+  .head .wordmark { flex: 1 1 auto; }
+  .head .wordmark svg { width: clamp(112px, 40vw, 144px); max-width: 100%; }
+  .head .tools { flex: 0 0 auto; margin-left: auto; }
+}
