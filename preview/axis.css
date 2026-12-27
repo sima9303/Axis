@@ -1171,3 +1171,19 @@ html:not([data-editor="true"]) #conceptStrip,html:not([data-editor="true"]) .edi
   .head .wordmark svg { width: clamp(112px, 40vw, 144px); max-width: 100%; }
   .head .tools { flex: 0 0 auto; margin-left: auto; }
 }
+
+/* 00.0.021 — quiet rendering. No motion needed to read or navigate. */
+html { scroll-behavior: auto; }
+*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* Native viewport rendering: all stories stay in the DOM, without reveal effects. */
+@supports (content-visibility: auto) {
+  .home-recent ~ .archive-index .topic-shelf, .archive-index .topic-shelf ~ .topic-shelf, .context-shelf {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 400px;
+  }
+  @media (max-width: 680px) {
+    .home-recent ~ .archive-index .topic-shelf, .archive-index .topic-shelf ~ .topic-shelf, .context-shelf { contain-intrinsic-size: auto 520px; }
+  }
+}
+@media (max-width: 680px) { .head #searchToggle { min-width: 44px; min-height: 44px; } }
+@media (max-width: 360px) { .head { gap: 4px; } }
