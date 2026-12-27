@@ -33,6 +33,17 @@ try {
     };
     await check('home rendered',async()=>{await page.locator('.feature h2').waitFor();assert.ok(await page.locator('.head .wordmark svg').isVisible())});
     await check('home horizontal overflow',()=>audit('home'));
+    await check('quiet scrolling and native lazy layout',async()=>{
+      const shelf=page.locator('.topic-shelf').last();
+      await shelf.scrollIntoViewIfNeeded();
+      assert.equal(await shelf.evaluate(e=>getComputedStyle(e).contentVisibility),'auto');
+      assert.ok(await shelf.locator('a').first().isVisible());
+      assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).scrollBehavior),'auto');
+      assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
+      assert.equal(await page.locator('.head .wordmark svg circle').count(),0);
+      await page.evaluate(()=>scrollTo(0,0));
+    });
+    await check('mobile search tap target',async()=>{if(width<=680)assert.ok((await page.locator('#searchToggle').boundingBox()).width>=44)});
     await check('header controls do not overlap logo',async()=>{const b=row.home?.bounds; assert.ok(b&&b.logo.right<=b.tools.left+1,JSON.stringify(b))});
     await page.screenshot({path:'artifacts/'+width+'-home.png'});
     if(await page.locator('#menuToggle').isVisible()){
@@ -40,7 +51,7 @@ try {
     }
     await check('display settings and dark mode',async()=>{await page.locator('#settingsToggle').click();assert.ok(await page.locator('#settings').isVisible());await page.locator('#theme').selectOption('dark');await audit('settings-dark');await page.screenshot({path:'artifacts/'+width+'-settings.png'});await page.locator('#settingsToggle').click()});
     await check('article layout',async()=>{await page.evaluate(()=>location.hash='article/fido');await page.locator('.article-top h1').waitFor();await audit('article');await page.screenshot({path:'artifacts/'+width+'-article.png'})});
-    await check('archive layout',async()=>{await page.evaluate(()=>location.hash='category/すべて');await page.locator('.archive-index').waitFor();await audit('archive');await page.screenshot({path:'artifacts/'+width+'-archive.png'})});
+    await check('archive layout',async()=>{await page.evaluate(()=>location.hash='category/すべて');await page.locator('.archive-index').waitFor();assert.equal(await page.locator('.archive-heading h1').textContent(),'ARCHIVE');await audit('archive');await page.screenshot({path:'artifacts/'+width+'-archive.png'})});
     await check('no uncaught browser errors',async()=>assert.deepEqual(errors,[]));
     report.push(row);
     await context.close();
