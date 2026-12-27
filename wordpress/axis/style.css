@@ -1,0 +1,57 @@
+/*
+Theme Name: Axis
+Description: 雑誌のようなタイポグラフィと、Blueprintで調整できるWordPressテーマ。
+Version: 00.0.022
+Requires at least: 6.4
+Requires PHP: 7.4
+Text Domain: axis
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+*/
+:root { color-scheme: light dark; --paper:#fdfcf9; --ink:#191919; --muted:#595854; --line:#d9d6cf; --accent:#a63129; }
+@media (prefers-color-scheme:dark) {
+    :root { --paper:#18191c; --ink:#f4f1eb; --muted:#b8b6b2; --line:#46464b; --accent:#ff8b80; }
+}
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.65 system-ui,sans-serif; }
+a { color:inherit; text-underline-offset:.18em; }
+a:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+img { display:block; max-width:100%; height:auto; }
+h1, h2, h3 { line-height:1.17; overflow-wrap:anywhere; }
+.axis-shell { max-width:1216px; padding-inline:clamp(18px,4vw,54px); margin-inline:auto; }
+.axis-header, .axis-footer { border-block-end:1px solid var(--line); }
+.axis-masthead, .axis-masthead nav, .axis-masthead ul { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
+.axis-masthead { padding-block:20px; justify-content:space-between; }
+.axis-masthead ul, .axis-topics { padding:0; margin:0; list-style:none; }
+.axis-brand { font-weight:700; font-size:clamp(1.2rem,3vw,2rem); text-decoration:none; }
+.axis-brand img, .custom-logo { width:auto; max-width:min(220px,68vw); max-height:56px; }
+.axis-main { min-height:65vh; padding-bottom:clamp(44px,8vw,105px); }
+.axis-intro { padding-block:clamp(28px,6vw,75px) 24px; }
+.axis-intro h1 { margin:0; font-size:clamp(2rem,6.4vw,5rem); letter-spacing:-.045em; font-weight:600; }
+.axis-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:clamp(20px,4vw,48px); align-items:center; padding-block:16px 42px; }
+.axis-feature h2 { margin:.35em 0; font-size:clamp(2rem,5vw,4.4rem); letter-spacing:-.045em; font-weight:500; }
+.axis-feature h2 a, .axis-row h3 a { text-decoration:none; }
+.axis-feature h2 a:hover, .axis-row h3 a:hover { text-decoration:underline; }
+.axis-feature img { width:100%; aspect-ratio:16/10; object-fit:cover; }
+.axis-feature img:last-child { clip-path:polygon(6% 0,100% 0,100% 100%,0 100%); }
+.axis-action { display:inline-block; padding:10px 0; color:var(--accent); font-weight:600; }
+.axis-shelf { padding-block:24px; border-top:1px solid var(--line); }
+.axis-shelf h2 { font-size:clamp(1.55rem,4vw,2.65rem); margin:0 0 20px; letter-spacing:-.03em; }
+.axis-row { display:grid; grid-template-columns:7em minmax(0,1fr) clamp(60px,14vw,145px); align-items:center; min-height:84px; gap:clamp(8px,2vw,24px); padding-block:14px; border-top:1px solid var(--line); }
+.axis-row h3 { margin:0; font-size:clamp(1rem,2.7vw,1.65rem); }
+.axis-row img { aspect-ratio:16/10; object-fit:cover; width:100%; }
+time { color:var(--muted); font-size:.85rem; }
+.axis-topics { display:flex; flex-wrap:wrap; gap:12px 24px; }
+.axis-article { max-width:820px; margin-inline:auto; }
+.axis-prose { max-width:70ch; margin-block:24px; line-height:1.85; overflow-wrap:anywhere; }
+.axis-prose :is(pre,table) { max-width:100%; overflow:auto; }
+.axis-footer { padding-block:22px; border-block-start:1px solid var(--line); }
+.screen-reader-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.screen-reader-text:focus { width:auto; height:auto; clip-path:none; background:var(--paper); z-index:2; padding:10px; }
+@media(max-width:680px) {
+    .axis-feature { grid-template-columns:1fr; }
+    .axis-row { grid-template-columns:minmax(0,1fr) clamp(58px,22vw,105px); }
+    .axis-row time { grid-column:1; }
+    .axis-row h3 { grid-column:1; }
+    .axis-row img { grid-column:2; grid-row:1 / span 2; }
+}

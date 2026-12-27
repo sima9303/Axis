@@ -1,0 +1,19 @@
+name: Axis WordPress verification
+on:
+  push:
+    paths: ['wordpress/**', '.github/workflows/wordpress.yml']
+  pull_request:
+    paths: ['wordpress/**', '.github/workflows/wordpress.yml']
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check theme sources
+        run: |
+          find wordpress/axis -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check wordpress/axis/assets/studio.js
+          test -f wordpress/axis/style.css
+          test -f wordpress/axis/index.php

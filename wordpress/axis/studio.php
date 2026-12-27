@@ -1,0 +1,246 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+add_action('admin_menu', function () {
+    $screen = add_theme_page('Axis Studio', 'Axis Studio', 'edit_theme_options', 'axis-studio', 'axis_studio');
+    add_action('admin_print_scripts-' . $screen, function () {
+        wp_enqueue_script('axis-studio', get_theme_file_uri('assets/studio.js'), array(), wp_get_theme()->get('Version'), true);
+    });
+});
+
+function axis_draft_key($token) {
+    return 'axis_draft_' . get_current_user_id() . '_' . $token;
+}
+
+function axis_get_draft($token) {
+    return is_string($token) && preg_match('/^[a-f0-9-]{36}$/D', $token) ?
+        get_transient(axis_draft_key($token)) : false;
+}
+
+function axis_request_state() {
+    static $state;
+    if (isset($state)) {
+        return $state;
+    }
+    $state = axis_published_state();
+    if (isset($_GET['axis_draft']) && is_string($_GET['axis_draft']) && current_user_can('edit_theme_options')) {
+        $draft = axis_get_draft(wp_unslash($_GET['axis_draft']));
+        if ($draft) {
+            $state = $draft['state'];
+        }
+    }
+    return $state;
+}
+
+add_action('template_redirect', function () {
+    if (!isset($_GET['axis_draft'])) {
+        return;
+    }
+    nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow');
+    if (!current_user_can('edit_theme_options') || !is_string($_GET['axis_draft']) || !axis_get_draft(wp_unslash($_GET['axis_draft']))) {
+        wp_die('プレビューの有効期限が切れています。', '', array('response' => 404));
+    }
+});
+
+function axis_front_settings() {
+    return axis_request_state()['blueprint'];
+}
+
+function axis_studio_preview($post, $current) {
+    $mode = $post['axis_action'] ?? '';
+    if ($mode === 'preview_json') {
+        $json = $post['blueprint'] ?? '';
+        return is_string($json) ? axis_validate_blueprint($json, $current['blueprint']) : new WP_Error('axis_json', 'JSONを入力してください。');
+    }
+    $order = $post['order'] ?? '';
+    $enabled = $post['sections'] ?? array();
+    if (!is_string($order) || !is_array($enabled)) {
+        return new WP_Error('axis_form', 'セクションを確認してください。');
+    }
+    $sections = array();
+    foreach (explode(',', $order) as $section) {
+        if (in_array($section, $enabled, true)) {
+            $sections[] = $section;
+        }
+    }
+    $typography = array();
+    foreach (array('h1', 'h2', 'p') as $tag) {
+        $raw = $post['font'][$tag] ?? '';
+        if (!is_string($raw)) {
+            return new WP_Error('axis_font', 'フォント名を入力してください。');
+        }
+        $typography[$tag] = preg_split('/\r\n|\n|\r/', trim($raw), -1, PREG_SPLIT_NO_EMPTY);
+    }
+    return axis_validate_blueprint(wp_json_encode(array('schemaVersion' => 1,
+        'home' => array('sections' => $sections), 'typography' => $typography)), $current['blueprint']);
+}
+
+function axis_studio() {
+    if (!current_user_can('edit_theme_options')) {
+        wp_die('この設定を変更する権限がありません。');
+    }
+    $current = axis_published_state();
+    $shown = $current;
+    $notice = '';
+    $error = '';
+    $draft_token = '';
+    $submitted_json = null;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        check_admin_referer('axis_studio');
+        $post = wp_unslash($_POST);
+        $action = $post['axis_action'] ?? '';
+        if ($action === 'apply') {
+            $token = $post['draft_token'] ?? '';
+            $draft = axis_get_draft($token);
+            if (!$draft || $draft['base'] !== $current) {
+                $error = '設定が変更されたか、プレビューの有効期限が切れました。もう一度プレビューしてください。';
+            } else {
+                $next = $draft['state'];
+                if ($next === $current || update_option('axis_studio_state', $next, false)) {
+                    if ($next !== $current) {
+                        update_option('axis_studio_previous', $current, false);
+                    }
+                    delete_transient(axis_draft_key($token));
+                    $shown = $current = $next;
+                    $notice = '設定を適用しました。';
+                } else {
+                    $error = '設定を保存できませんでした。';
+                }
+            }
+        } elseif ($action === 'restore') {
+            $previous = get_option('axis_studio_previous');
+            if (is_array($previous) && ($previous === $current || update_option('axis_studio_state', $previous, false))) {
+                delete_option('axis_studio_previous');
+                $shown = $current = $previous;
+                $notice = '前回の設定に戻しました。';
+            } else {
+                $error = '復元できる設定が見つかりませんでした。';
+            }
+        } elseif ($action === 'preview_form' || $action === 'preview_json') {
+            if ($action === 'preview_json' && isset($post['blueprint']) && is_string($post['blueprint'])) {
+                $submitted_json = $post['blueprint'];
+            }
+            $blueprint = axis_studio_preview($post, $current);
+            if (is_wp_error($blueprint)) {
+                $error = $blueprint->get_error_message();
+            } else {
+                $shown['blueprint'] = $blueprint;
+                if ($action === 'preview_form') {
+                    foreach (axis_page_sections() as $section) {
+                        $input = $post['pages'][$section] ?? 0;
+                        $id = is_scalar($input) ? absint($input) : 0;
+                        $page = $id ? get_post($id) : null;
+                        if ($page && $page->post_type === 'page' && $page->post_status === 'publish' && !$page->post_password) {
+                            $shown['pages'][$section] = $id;
+                        } else {
+                            unset($shown['pages'][$section]);
+                        }
+                    }
+                }
+                $token = wp_generate_uuid4();
+                if (set_transient(axis_draft_key($token), array('base' => $current, 'state' => $shown), HOUR_IN_SECONDS)) {
+                    $draft_token = $token;
+                } else {
+                    $error = 'プレビューを保存できませんでした。';
+                }
+            }
+        }
+    }
+    $labels = axis_sections();
+    $active = $shown['blueprint']['home']['sections'];
+    $order = array_merge($active, array_diff(array_keys($labels), $active));
+    $fonts = $shown['blueprint']['typography'];
+    $export = wp_json_encode($current['blueprint'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ?>
+    <div class="wrap">
+        <h1>Axis Studio</h1>
+        <?php if ($notice) { ?><div class="notice notice-success"><p><?php echo esc_html($notice); ?></p></div><?php } ?>
+        <?php if ($error) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
+        <?php if ($draft_token) { ?>
+            <h2>変更のプレビュー</h2>
+            <ul>
+                <?php if ($active !== $current['blueprint']['home']['sections']) { ?>
+                    <li>トップの表示順　
+                    <?php echo esc_html($active ? implode(' → ', array_map(function ($id) use ($labels) { return $labels[$id]; }, $active)) : 'セクションなし'); ?></li>
+                <?php } ?>
+                <?php foreach ($fonts as $tag => $stack) {
+                    if ($stack !== $current['blueprint']['typography'][$tag]) { ?>
+                        <li><?php echo esc_html(strtoupper($tag) . ' のフォント　' . implode('、', $stack)); ?></li>
+                    <?php }
+                } ?>
+                <?php foreach (axis_page_sections() as $section) {
+                    if (($shown['pages'][$section] ?? 0) !== ($current['pages'][$section] ?? 0)) { ?>
+                        <li><?php echo esc_html($labels[$section] . ' の固定ページ　' .
+                            (isset($shown['pages'][$section]) ? get_the_title($shown['pages'][$section]) : '未選択')); ?></li>
+                    <?php }
+                } ?>
+                <?php if ($shown === $current) { ?><li>変更はありません。</li><?php } ?>
+            </ul>
+            <p><button type="button" class="button" data-axis-width="100%">PC幅</button>
+                <button type="button" class="button" data-axis-width="390px">スマホ幅</button></p>
+            <iframe id="axis-preview" title="トップページのプレビュー" style="width:100%;max-width:100%;height:540px;border:1px solid #aaa"
+                src="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>"></iframe>
+            <form method="post">
+                <?php wp_nonce_field('axis_studio'); ?>
+                <input type="hidden" name="draft_token" value="<?php echo esc_attr($draft_token); ?>">
+                <p><button class="button button-primary" name="axis_action" value="apply">この設定を適用</button>
+                    <a class="button" href="<?php echo esc_url(admin_url('themes.php?page=axis-studio')); ?>">プレビューを閉じる</a></p>
+            </form>
+        <?php } ?>
+        <h2>トップページ</h2>
+        <form method="post">
+            <?php wp_nonce_field('axis_studio'); ?>
+            <p><label for="axis-preset">テンプレート</label>
+                <select id="axis-preset" data-presets="<?php echo esc_attr(wp_json_encode(axis_presets())); ?>">
+                    <option value="blog">ブログ・メディア</option>
+                    <option value="business">個人事業</option>
+                    <option value="portfolio">ポートフォリオ</option>
+                </select>
+                <button class="button" type="button" id="axis-load-preset">テンプレートの構成を読み込む</button></p>
+            <p>表示する項目を選び、順番を変更できます。固定ページを使う項目は、先にページを公開してから選択してください。</p>
+            <input type="hidden" id="axis-order" name="order" value="<?php echo esc_attr(implode(',', $order)); ?>">
+            <ol id="axis-sections">
+                <?php foreach ($order as $section) { ?>
+                    <li data-section="<?php echo esc_attr($section); ?>" style="margin-bottom:12px">
+                        <label><input type="checkbox" name="sections[]" value="<?php echo esc_attr($section); ?>"
+                            <?php checked(in_array($section, $active, true)); ?>> <?php echo esc_html($labels[$section]); ?></label>
+                        <button type="button" class="button button-small" data-move="-1" aria-label="<?php echo esc_attr($labels[$section] . 'を上へ'); ?>">↑</button>
+                        <button type="button" class="button button-small" data-move="1" aria-label="<?php echo esc_attr($labels[$section] . 'を下へ'); ?>">↓</button>
+                        <?php if (in_array($section, axis_page_sections(), true)) {
+                            wp_dropdown_pages(array('name' => 'pages[' . $section . ']', 'id' => 'axis-page-' . $section,
+                                'selected' => $shown['pages'][$section] ?? 0, 'show_option_none' => '固定ページを選ぶ',
+                                'option_none_value' => 0, 'post_status' => 'publish'));
+                        } ?>
+                    </li>
+                <?php } ?>
+            </ol>
+            <h2>フォント</h2>
+            <p>優先順に1行ずつフォント名を入力してください。端末やサイトで利用できるフォントが使われます。</p>
+            <?php foreach ($fonts as $tag => $stack) { ?>
+                <p><label for="axis-font-<?php echo esc_attr($tag); ?>"><?php echo esc_html(array('h1' => 'ページ見出し（H1）', 'h2' => '節見出し（H2）', 'p' => '本文（P）')[$tag]); ?></label><br>
+                <textarea rows="3" class="regular-text" id="axis-font-<?php echo esc_attr($tag); ?>" name="font[<?php echo esc_attr($tag); ?>]"><?php echo esc_textarea(implode("\n", $stack)); ?></textarea></p>
+            <?php } ?>
+            <p><button class="button button-primary" name="axis_action" value="preview_form">変更をプレビュー</button></p>
+        </form>
+        <h2>Blueprint</h2>
+        <details><summary>現在の設定を表示・コピー</summary>
+            <textarea class="large-text code" rows="10" readonly aria-label="公開中のBlueprint"><?php echo esc_textarea($export); ?></textarea>
+        </details>
+        <form method="post">
+            <?php wp_nonce_field('axis_studio'); ?>
+            <p><label for="axis-blueprint">変更するJSONを貼り付ける</label></p>
+            <textarea class="large-text code" id="axis-blueprint" name="blueprint" rows="8" required><?php echo esc_textarea($submitted_json ?? ''); ?></textarea>
+            <p><button class="button" name="axis_action" value="preview_json">JSONを検証してプレビュー</button></p>
+        </form>
+        <?php if (get_option('axis_studio_previous')) { ?>
+            <form method="post">
+                <?php wp_nonce_field('axis_studio'); ?>
+                <p><button class="button" name="axis_action" value="restore">前回の設定に戻す</button></p>
+            </form>
+        <?php } ?>
+    </div>
+    <?php
+}
