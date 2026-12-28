@@ -14,6 +14,7 @@ jobs:
       - name: Check theme sources
         run: |
           find wordpress/axis -name '*.php' -print0 | xargs -0 -n1 php -l
+          php wordpress/tests/updates.php
           node --check wordpress/axis/assets/studio.js
           test -f wordpress/axis/style.css
           test -f wordpress/axis/index.php

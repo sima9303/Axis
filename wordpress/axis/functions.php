@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 
 require get_template_directory() . '/blueprint.php';
 require get_template_directory() . '/studio.php';
+require get_template_directory() . '/updates.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
