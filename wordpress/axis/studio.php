@@ -207,25 +207,39 @@ function axis_studio() {
                 } ?>
                 <?php if ($shown === $current) { ?><li>変更はありません。</li><?php } ?>
             </ul>
-            <p><label for="axis-preview-page">表示するページ</label>
-                <select id="axis-preview-page">
-                    <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>">トップページ</option>
-                    <?php foreach (get_posts(array('numberposts' => 10, 'has_password' => false)) as $preview_post) { ?>
-                        <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_permalink($preview_post))); ?>">
-                            <?php echo esc_html('記事：' . get_the_title($preview_post)); ?>
-                        </option>
-                    <?php } ?>
-                    <?php foreach (get_categories(array('number' => 20)) as $preview_category) { ?>
-                        <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_category_link($preview_category))); ?>">
-                            <?php echo esc_html('カテゴリ：' . $preview_category->name); ?>
-                        </option>
-                    <?php } ?>
-                </select>
-                <button type="button" class="button" data-axis-width="100%">PC幅</button>
-                <button type="button" class="button" data-axis-width="768px">タブレット幅</button>
-                <button type="button" class="button" data-axis-width="390px">スマホ幅</button></p>
-            <iframe id="axis-preview" title="未適用の設定でプレビュー" style="width:100%;max-width:100%;height:540px;border:1px solid #aaa"
-                src="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>"></iframe>
+            <style>
+                .axis-preview-panel iframe { display:block; width:100%; max-width:100%; height:540px; border:1px solid #aaa; margin-top:12px; }
+                .axis-preview-panel:has(#axis-width-tablet:checked) iframe { width:768px; }
+                .axis-preview-panel:has(#axis-width-phone:checked) iframe { width:390px; }
+                .axis-preview-panel fieldset { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; }
+                .axis-preview-panel summary { cursor:pointer; }
+            </style>
+            <div class="axis-preview-panel">
+                <details>
+                    <summary>プレビューするページを選ぶ</summary>
+                    <ul>
+                        <li><a target="axis-preview" href="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>">トップページ</a></li>
+                        <?php foreach (get_posts(array('numberposts' => 10, 'has_password' => false)) as $preview_post) { ?>
+                            <li><a target="axis-preview" href="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_permalink($preview_post))); ?>">
+                                <?php echo esc_html('記事：' . get_the_title($preview_post)); ?>
+                            </a></li>
+                        <?php } ?>
+                        <?php foreach (get_categories(array('number' => 20)) as $preview_category) { ?>
+                            <li><a target="axis-preview" href="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_category_link($preview_category))); ?>">
+                                <?php echo esc_html('カテゴリ：' . $preview_category->name); ?>
+                            </a></li>
+                        <?php } ?>
+                    </ul>
+                </details>
+                <fieldset>
+                    <legend>プレビューの画面幅</legend>
+                    <label><input id="axis-width-desktop" name="axis-preview-width" type="radio" checked> PC幅</label>
+                    <label><input id="axis-width-tablet" name="axis-preview-width" type="radio"> タブレット幅</label>
+                    <label><input id="axis-width-phone" name="axis-preview-width" type="radio"> スマホ幅</label>
+                </fieldset>
+                <iframe id="axis-preview" name="axis-preview" title="未適用の設定でプレビュー"
+                    src="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>"></iframe>
+            </div>
             <form method="post">
                 <?php wp_nonce_field('axis_studio'); ?>
                 <input type="hidden" name="draft_token" value="<?php echo esc_attr($draft_token); ?>">
