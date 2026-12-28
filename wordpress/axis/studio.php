@@ -4,7 +4,10 @@ if (!defined('ABSPATH')) {
 }
 
 add_action('admin_menu', function () {
-    $screen = add_theme_page('Axis Studio', 'Axis Studio', 'edit_theme_options', 'axis-studio', 'axis_studio');
+    $screen = add_menu_page('Axis Studio', 'Axis Studio', 'edit_theme_options', 'axis-studio', 'axis_studio', 'dashicons-admin-customizer', 61);
+    if (!$screen) {
+        return;
+    }
     add_action('admin_print_scripts-' . $screen, function () {
         wp_enqueue_script('axis-studio', get_theme_file_uri('assets/studio.js'), array(), wp_get_theme()->get('Version'), true);
     });
@@ -179,6 +182,12 @@ function axis_studio() {
     ?>
     <div class="wrap">
         <h1>Axis Studio</h1>
+        <p><a class="button" href="<?php echo esc_url(add_query_arg('path', '/patterns', admin_url('site-editor.php'))); ?>">サイトエディターでヘッダー・フッターを編集</a></p>
+        <p>標準に戻すには、サイトエディターの「パターン」から対象のテンプレートパーツを選び、メニューの「カスタマイズをクリア」を使います。</p>
+        <details>
+            <summary>変更履歴を見る</summary>
+            <?php axis_show_history(); ?>
+        </details>
         <?php if ($notice) { ?><div class="notice notice-success"><p><?php echo esc_html($notice); ?></p></div><?php } ?>
         <?php if ($error && $submitted_json === null) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
         <?php if ($draft_token) { ?>
@@ -244,7 +253,7 @@ function axis_studio() {
                 <?php wp_nonce_field('axis_studio'); ?>
                 <input type="hidden" name="draft_token" value="<?php echo esc_attr($draft_token); ?>">
                 <p><button class="button button-primary" name="axis_action" value="apply">この設定を適用</button>
-                    <a class="button" href="<?php echo esc_url(admin_url('themes.php?page=axis-studio')); ?>">プレビューを閉じる</a></p>
+                    <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=axis-studio')); ?>">プレビューを閉じる</a></p>
             </form>
         <?php } ?>
         <h2>トップページ</h2>

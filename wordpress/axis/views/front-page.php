@@ -1,5 +1,5 @@
 <?php
-get_header();
+
 $state = axis_request_state();
 $sections = $state['blueprint']['home']['sections'];
 $lead = null;
@@ -70,4 +70,4 @@ foreach ($sections as $section) {
         <?php
     }
 }
-get_footer();
+

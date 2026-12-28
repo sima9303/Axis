@@ -1,4 +1,3 @@
-<?php get_header(); ?>
 <?php while (have_posts()) {
     the_post();
     $content = str_replace(']]>', ']]&gt;', apply_filters('the_content', get_the_content()));
@@ -29,4 +28,3 @@
     </article>
     <?php if (comments_open() || get_comments_number()) { comments_template(); } ?>
 <?php } ?>
-<?php get_footer(); ?>
