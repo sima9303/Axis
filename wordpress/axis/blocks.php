@@ -25,6 +25,8 @@ add_action('init', function () {
                 return '';
             }
             $view = is_front_page() ? 'front-page' : (is_singular() ? 'singular' : 'index');
+            // WordPress primes the main loop before rendering block templates.
+            rewind_posts();
             $rendering = true;
             ob_start();
             require get_theme_file_path('views/' . $view . '.php');
