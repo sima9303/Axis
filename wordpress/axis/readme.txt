@@ -1,4 +1,4 @@
-Axis 00.0.024 ベータ
+Axis 00.0.025 ベータ
 
 WordPress 6.4 / PHP 7.4 以上を対象にした初期版です。ステージングでお試しください。
 
@@ -23,5 +23,16 @@ Blueprintは schemaVersion: 1 の部分更新に対応します。例:
 
 Axisが有効な間は、GitHub Releasesに公開された新しいAxisのZIPをWordPressの更新画面で確認できます。
 ベータ版はベータを含む後続リリースを検索します。公開版はベータをスキップします。
-HTTPSの simaenaga.xsrv.jp または WP_ENVIRONMENT_TYPE が staging のサイトでは、WordPressのバックグラウンド更新を利用します。
+HTTPSの simaenaga.xsrv.jp または WP_ENVIRONMENT_TYPE が staging のサイトでは、外観のテーマ詳細で自動更新を有効にすると、WordPressのバックグラウンド更新を利用します。
 その他のサイトでは更新を手動で適用します。自動更新はホスト側の設定、WP-Cron、ファイル権限などに従います。
+
+本文に見出しが4個以上ある投稿には目次が付きます。投稿画面の「Axis 記事設定」で非表示にできます。
+
+Axis Studioのプレビューではトップ・記事・カテゴリを選べます。
+home.featured は特集投稿のスラッグ（空文字で最新記事）です。
+home.pages は表示セクションと固定ページのパスの対応です。空文字で割り当てを外します。
+例: {"schemaVersion":1,"home":{"featured":"review","pages":{"work":"portfolio/example"}}}
+
+手動更新を試す前に、その時点で使用中のZIPを保管してください。
+表示不良が発生した場合は自動更新を無効にして、外観から旧ZIPをアップロードし、既存テーマを置き換えます。
+管理画面まで開けない場合は、ホストの復元機能かファイル管理とバックアップを使ってください。

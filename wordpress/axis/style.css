@@ -1,7 +1,7 @@
 /*
 Theme Name: Axis
 Description: 雑誌のようなタイポグラフィと、Blueprintで調整できるWordPressテーマ。
-Version: 00.0.024
+Version: 00.0.025
 Update URI: https://github.com/sima9303/Axis
 Requires at least: 6.4
 Requires PHP: 7.4
@@ -108,3 +108,15 @@ time { color:var(--muted); font-size:.85rem; }
     cursor: pointer;
 }
 .axis-comments :is(input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.axis-toc { margin-block: 0 32px; padding: 16px 20px; border: 1px solid var(--line); }
+.axis-toc .axis-toc-title { margin: 0; font-weight: 600; }
+.axis-toc ol { margin: 8px 0 0; padding-inline-start: 1.5em; }
+.axis-toc-sub { margin-inline-start: 1em; }
+.axis-toc a, .axis-topics a { display: inline-flex; align-items: center; min-height: 44px; }
+.axis-prose :is(iframe, video, embed, object) { max-width: 100%; }
+.axis-prose :is(h2, h3) { scroll-margin-top: 56px; text-wrap: pretty; }
+.axis-action { min-height: 44px; }
+@media(max-width:680px) {
+    .axis-row .axis-row-image { grid-column: 2; grid-row: 1 / span 2; }
+}

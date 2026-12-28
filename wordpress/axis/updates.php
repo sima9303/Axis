@@ -89,5 +89,5 @@ add_filter('auto_update_theme', function ($enabled, $item) {
     }
     $url = wp_parse_url(home_url('/'));
     $known_test_site = ($url['scheme'] ?? '') === 'https' && ($url['host'] ?? '') === 'simaenaga.xsrv.jp';
-    return $known_test_site || wp_get_environment_type() === 'staging';
+    return ($known_test_site || wp_get_environment_type() === 'staging') ? $enabled : false;
 }, 10, 2);

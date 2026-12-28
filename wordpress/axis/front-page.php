@@ -2,9 +2,15 @@
 get_header();
 $state = axis_request_state();
 $sections = $state['blueprint']['home']['sections'];
-$lead = in_array('featured', $sections, true)
-    ? new WP_Query(array('posts_per_page' => 1, 'no_found_rows' => true, 'ignore_sticky_posts' => true))
-    : null;
+$lead = null;
+if (in_array('featured', $sections, true)) {
+    $lead_args = array('posts_per_page' => 1, 'no_found_rows' => true, 'ignore_sticky_posts' => true, 'has_password' => false);
+    $selected = axis_resolve_blueprint_content($state['blueprint']['home']['featured'] ?? '', 'post');
+    if ($selected) {
+        $lead_args['p'] = $selected->ID;
+    }
+    $lead = new WP_Query($lead_args);
+}
 $featured_id = $lead && $lead->have_posts() ? (int) $lead->posts[0]->ID : 0;
 if (is_page() && have_posts()) {
     the_post();

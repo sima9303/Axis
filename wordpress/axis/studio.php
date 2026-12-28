@@ -39,6 +39,7 @@ add_action('template_redirect', function () {
         return;
     }
     nocache_headers();
+    show_admin_bar(false);
     header('X-Robots-Tag: noindex, nofollow');
     if (!current_user_can('edit_theme_options') || !is_string($_GET['axis_draft']) || !axis_get_draft(wp_unslash($_GET['axis_draft']))) {
         wp_die('プレビューの有効期限が切れています。', '', array('response' => 404));
@@ -74,8 +75,9 @@ function axis_studio_preview($post, $current) {
         }
         $typography[$tag] = preg_split('/\r\n|\n|\r/', trim($raw), -1, PREG_SPLIT_NO_EMPTY);
     }
+    $featured = $post['featured'] ?? '';
     return axis_validate_blueprint(wp_json_encode(array('schemaVersion' => 1,
-        'home' => array('sections' => $sections), 'typography' => $typography)), $current['blueprint']);
+        'home' => array('sections' => $sections, 'featured' => $featured), 'typography' => $typography)), $current['blueprint']);
 }
 
 function axis_studio() {
@@ -127,6 +129,19 @@ function axis_studio() {
             if (is_wp_error($blueprint)) {
                 $error = $blueprint->get_error_message();
             } else {
+                if (isset($blueprint['home']['pages'])) {
+                    foreach ($blueprint['home']['pages'] as $section => $path) {
+                        if ($path === '') {
+                            unset($shown['pages'][$section]);
+                        } else {
+                            $page = axis_resolve_blueprint_content($path, 'page');
+                            if ($page) {
+                                $shown['pages'][$section] = (int) $page->ID;
+                            }
+                        }
+                    }
+                    unset($blueprint['home']['pages']);
+                }
                 $shown['blueprint'] = $blueprint;
                 if ($action === 'preview_form') {
                     foreach (axis_page_sections() as $section) {
@@ -153,18 +168,31 @@ function axis_studio() {
     $active = $shown['blueprint']['home']['sections'];
     $order = array_merge($active, array_diff(array_keys($labels), $active));
     $fonts = $shown['blueprint']['typography'];
-    $export = wp_json_encode($current['blueprint'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $export_data = $current['blueprint'];
+    $export_data['home']['featured'] = $export_data['home']['featured'] ?? '';
+    $export_data['home']['pages'] = array();
+    foreach (axis_page_sections() as $section) {
+        $id = $current['pages'][$section] ?? 0;
+        $export_data['home']['pages'][$section] = $id ? (get_page_uri($id) ?: '') : '';
+    }
+    $export = wp_json_encode($export_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     ?>
     <div class="wrap">
         <h1>Axis Studio</h1>
         <?php if ($notice) { ?><div class="notice notice-success"><p><?php echo esc_html($notice); ?></p></div><?php } ?>
-        <?php if ($error) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
+        <?php if ($error && $submitted_json === null) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
         <?php if ($draft_token) { ?>
             <h2>変更のプレビュー</h2>
             <ul>
                 <?php if ($active !== $current['blueprint']['home']['sections']) { ?>
                     <li>トップの表示順　
                     <?php echo esc_html($active ? implode(' → ', array_map(function ($id) use ($labels) { return $labels[$id]; }, $active)) : 'セクションなし'); ?></li>
+                <?php } ?>
+                <?php if (($shown['blueprint']['home']['featured'] ?? '') !== ($current['blueprint']['home']['featured'] ?? '')) { ?>
+                    <li>特集記事　<?php
+                        $selected_feature = axis_resolve_blueprint_content($shown['blueprint']['home']['featured'] ?? '', 'post');
+                        echo esc_html($selected_feature ? get_the_title($selected_feature) : '最新記事');
+                    ?></li>
                 <?php } ?>
                 <?php foreach ($fonts as $tag => $stack) {
                     if ($stack !== $current['blueprint']['typography'][$tag]) { ?>
@@ -179,9 +207,24 @@ function axis_studio() {
                 } ?>
                 <?php if ($shown === $current) { ?><li>変更はありません。</li><?php } ?>
             </ul>
-            <p><button type="button" class="button" data-axis-width="100%">PC幅</button>
+            <p><label for="axis-preview-page">表示するページ</label>
+                <select id="axis-preview-page">
+                    <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>">トップページ</option>
+                    <?php foreach (get_posts(array('numberposts' => 10, 'has_password' => false)) as $preview_post) { ?>
+                        <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_permalink($preview_post))); ?>">
+                            <?php echo esc_html('記事：' . get_the_title($preview_post)); ?>
+                        </option>
+                    <?php } ?>
+                    <?php foreach (get_categories(array('number' => 20)) as $preview_category) { ?>
+                        <option value="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, get_category_link($preview_category))); ?>">
+                            <?php echo esc_html('カテゴリ：' . $preview_category->name); ?>
+                        </option>
+                    <?php } ?>
+                </select>
+                <button type="button" class="button" data-axis-width="100%">PC幅</button>
+                <button type="button" class="button" data-axis-width="768px">タブレット幅</button>
                 <button type="button" class="button" data-axis-width="390px">スマホ幅</button></p>
-            <iframe id="axis-preview" title="トップページのプレビュー" style="width:100%;max-width:100%;height:540px;border:1px solid #aaa"
+            <iframe id="axis-preview" title="未適用の設定でプレビュー" style="width:100%;max-width:100%;height:540px;border:1px solid #aaa"
                 src="<?php echo esc_url(add_query_arg('axis_draft', $draft_token, home_url('/'))); ?>"></iframe>
             <form method="post">
                 <?php wp_nonce_field('axis_studio'); ?>
@@ -217,6 +260,24 @@ function axis_studio() {
                     </li>
                 <?php } ?>
             </ol>
+            <p><label for="axis-featured-post">特集記事</label>
+                <?php
+                $featured_slug = $shown['blueprint']['home']['featured'] ?? '';
+                $feature_choices = get_posts(array('numberposts' => 50, 'has_password' => false));
+                $selected_feature = axis_resolve_blueprint_content($featured_slug, 'post');
+                if ($selected_feature && !in_array($selected_feature->ID, wp_list_pluck($feature_choices, 'ID'), true)) {
+                    $feature_choices[] = $selected_feature;
+                }
+                ?>
+                <select id="axis-featured-post" name="featured">
+                    <option value="">最新記事</option>
+                    <?php foreach ($feature_choices as $choice) { ?>
+                        <option value="<?php echo esc_attr($choice->post_name); ?>" <?php selected($choice->post_name, $featured_slug); ?>>
+                            <?php echo esc_html(get_the_title($choice)); ?>
+                        </option>
+                    <?php } ?>
+                </select>
+            </p>
             <h2>フォント</h2>
             <p>優先順に1行ずつフォント名を入力してください。端末やサイトで利用できるフォントが使われます。</p>
             <?php foreach ($fonts as $tag => $stack) { ?>
@@ -232,7 +293,10 @@ function axis_studio() {
         <form method="post">
             <?php wp_nonce_field('axis_studio'); ?>
             <p><label for="axis-blueprint">変更するJSONを貼り付ける</label></p>
-            <textarea class="large-text code" id="axis-blueprint" name="blueprint" rows="8" required><?php echo esc_textarea($submitted_json ?? ''); ?></textarea>
+            <?php if ($error && $submitted_json !== null) { ?>
+                <p id="axis-blueprint-error" class="notice notice-error" role="alert"><?php echo esc_html($error); ?></p>
+            <?php } ?>
+            <textarea class="large-text code" id="axis-blueprint" name="blueprint" rows="8" <?php if ($error && $submitted_json !== null) { ?>aria-invalid="true" aria-describedby="axis-blueprint-error"<?php } ?> required><?php echo esc_textarea($submitted_json ?? ''); ?></textarea>
             <p><button class="button" name="axis_action" value="preview_json">JSONを検証してプレビュー</button></p>
         </form>
         <?php if (get_option('axis_studio_previous')) { ?>

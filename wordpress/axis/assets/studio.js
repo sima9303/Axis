@@ -33,6 +33,8 @@
 
     const preview = document.querySelector('#axis-preview');
     if (preview) {
+        const page = document.querySelector('#axis-preview-page');
+        page.addEventListener('change', () => { preview.src = page.value; });
         for (const button of document.querySelectorAll('[data-axis-width]')) {
             button.addEventListener('click', () => { preview.style.width = button.dataset.axisWidth; });
         }
