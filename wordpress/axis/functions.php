@@ -24,6 +24,7 @@ add_action('after_setup_theme', function () {
 });
 
 add_action('wp_enqueue_scripts', function () {
+    wp_enqueue_script('axis-navigation', get_theme_file_uri('assets/navigation.js'), array(), wp_get_theme()->get('Version'), true);
     wp_enqueue_style('axis', get_stylesheet_uri(), array(), wp_get_theme()->get('Version'));
     $settings = axis_front_settings();
     $rules = array();
@@ -39,12 +40,12 @@ function axis_story_image($size, $lead = false) {
     }
 }
 
-function axis_post_row() {
+function axis_post_row($show_placeholder = false) {
     ?>
     <article <?php post_class('axis-row'); ?>>
         <time datetime="<?php echo esc_attr(get_the_date(DATE_W3C)); ?>"><?php echo esc_html(get_the_date()); ?></time>
         <h3><a href="<?php the_permalink(); ?>"><?php echo esc_html(get_the_title() ?: 'タイトルなし'); ?></a></h3>
-        <?php if (has_post_thumbnail()) { ?>
+        <?php if ($show_placeholder || has_post_thumbnail()) { ?>
             <a class="axis-row-image" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1"><?php axis_story_image('medium'); ?></a>
         <?php } ?>
     </article>

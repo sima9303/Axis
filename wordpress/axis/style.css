@@ -1,7 +1,7 @@
 /*
 Theme Name: Axis
 Description: 雑誌のようなタイポグラフィと、Blueprintで調整できるWordPressテーマ。
-Version: 00.0.028
+Version: 00.0.029
 Update URI: https://github.com/sima9303/Axis
 Requires at least: 6.4
 Requires PHP: 7.4
@@ -120,3 +120,46 @@ time { color:var(--muted); font-size:.85rem; }
 @media(max-width:680px) {
     .axis-row .axis-row-image { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+/* Editorial homepage and masthead, adapted from the Axis Pages preview. */
+.axis-masthead { display:block; padding-block:24px 0; }
+.axis-masthead-top { display:flex; align-items:center; gap:12px; }
+.axis-masthead .axis-brand { min-width:0; }
+.axis-brand img, .axis-masthead .custom-logo { width:clamp(125px,24vw,270px); max-width:100%; }
+.axis-header-search { margin-inline-start:auto; position:relative; }
+.axis-header-search summary, .axis-menu-toggle { cursor:pointer; padding:8px 10px; min-height:44px; font:inherit; font-size:.84rem; }
+.axis-header-search form { position:absolute; inset-inline-end:0; top:100%; z-index:2; padding:12px; background:var(--paper); border:1px solid var(--line); width:min(280px,75vw); }
+.axis-header-search input[type=search] { max-width:100%; }
+.axis-menu-toggle { border:1px solid var(--line); background:var(--paper); color:var(--ink); }
+.axis-masthead nav { padding-block:12px; font-size:.84rem; color:var(--muted); }
+.axis-masthead [hidden] { display:none; }
+.axis-home-feature { padding-block:clamp(20px,4vw,46px) 18px; border-bottom:1px solid var(--line); }
+.axis-feature-label { display:flex; align-items:center; gap:10px; font-size:.86rem; margin:0 0 20px; }
+.axis-feature-label::before { content:""; width:26px; height:1px; background:var(--accent); }
+.axis-home-feature .axis-feature { grid-template-columns:repeat(12,minmax(0,1fr)); gap:0; padding:0; }
+.axis-feature-copy { grid-area:1 / 1 / 2 / 8; z-index:1; background:var(--paper); padding:18px clamp(16px,4vw,48px) 18px 0; }
+.axis-home-feature .axis-feature h2 { font-size:clamp(30px,5vw,66px); line-height:1.28; font-weight:430; text-wrap:balance; }
+.axis-feature-media { grid-area:1 / 5 / 2 / 13; aspect-ratio:16 / 10; overflow:hidden; clip-path:polygon(12% 0,100% 0,100% 100%,0 100%); background:linear-gradient(137deg,#a9bec3 48%,#bbcdd0 48%); }
+.axis-feature-media img { width:100%; height:100%; object-fit:cover; }
+.axis-home-recent { margin-top:18px; }
+.axis-home-recent h2 { font-weight:430; letter-spacing:-.045em; font-size:clamp(27px,3.6vw,42px); }
+.axis-home-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.axis-home-grid .axis-row { display:flex; flex-direction:column; align-items:stretch; gap:8px; border:0; padding:0; min-width:0; }
+.axis-home-grid .axis-row h3 { order:1; margin:0; font-weight:500; font-size:clamp(17px,2vw,24px); }
+.axis-home-grid .axis-row time { order:2; }
+.axis-home-grid .axis-row-image { order:0; display:block; width:100%; aspect-ratio:16 / 9; overflow:hidden; background:linear-gradient(137deg,#d0d2d1 48%,#dedfdd 48%); }
+.axis-home-grid .axis-row-image img { width:100%; height:100%; object-fit:cover; }
+@media (max-width:760px) {
+    .axis-masthead { padding-block:14px 10px; }
+    .axis-masthead-top { gap:6px; }
+    .axis-home-feature .axis-feature { display:flex; flex-direction:column; align-items:stretch; }
+    .axis-feature-copy { padding:0 0 16px; }
+    .axis-feature-media { aspect-ratio:16 / 9; }
+    .axis-home-grid { grid-template-columns:1fr; gap:0; }
+    .axis-home-grid .axis-row { display:grid; grid-template-columns:minmax(0,1fr) clamp(78px,23vw,155px); border-top:1px solid var(--line); padding-block:12px; }
+    .axis-home-grid .axis-row h3 { grid-area:1 / 1; }
+    .axis-home-grid .axis-row time { grid-area:2 / 1; }
+    .axis-home-grid .axis-row-image { grid-area:1 / 2 / 3; }
+}
+.axis-feature-media img:last-child { clip-path:none; }
+.axis-home-grid .axis-row-image img { aspect-ratio:16 / 9; }

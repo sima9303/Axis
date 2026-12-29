@@ -1,4 +1,5 @@
     <div class="axis-shell axis-masthead">
+        <div class="axis-masthead-top">
         <?php if (has_custom_logo()) { the_custom_logo(); } else { ?>
             <a class="axis-brand" href="<?php echo esc_url(home_url('/')); ?>">
                 <?php if (get_bloginfo('name') === 'Gadget Fun') { ?>
@@ -6,7 +7,13 @@
                 <?php } else { bloginfo('name'); } ?>
             </a>
         <?php } ?>
-        <nav aria-label="メインナビゲーション">
+            <details class="axis-header-search">
+                <summary>検索</summary>
+                <?php get_search_form(); ?>
+            </details>
+            <button class="axis-menu-toggle" type="button" aria-expanded="false" aria-controls="axis-primary-nav" hidden>メニュー</button>
+        </div>
+        <nav id="axis-primary-nav" aria-label="メインナビゲーション">
             <?php wp_nav_menu(array('theme_location' => 'primary', 'container' => false, 'fallback_cb' => false)); ?>
             <?php if (!has_nav_menu('primary')) { ?>
                 <a href="<?php echo esc_url(home_url('/')); ?>">ホーム</a>

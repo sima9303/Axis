@@ -19,21 +19,26 @@ if (is_page() && have_posts()) {
     <div class="axis-prose"><?php the_content(); ?></div>
     <?php
 } else {
-    ?><header class="axis-intro"><h1><?php bloginfo('name'); ?></h1></header><?php
+    ?><h1 class="screen-reader-text"><?php bloginfo('name'); ?></h1><?php
 }
 foreach ($sections as $section) {
     if ($section === 'featured') {
         if ($lead->have_posts()) {
             $lead->the_post();
             ?>
-            <article class="axis-feature">
-                <div>
+            <section class="axis-home-feature" aria-label="特集">
+                <p class="axis-feature-label">特集記事</p>
+                <article class="axis-feature">
+                <div class="axis-feature-copy">
                     <time datetime="<?php echo esc_attr(get_the_date(DATE_W3C)); ?>"><?php echo esc_html(get_the_date()); ?></time>
                     <h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
                     <a class="axis-action" href="<?php the_permalink(); ?>">記事を読む →</a>
                 </div>
-                <?php axis_story_image('large', true); ?>
-            </article>
+                <div class="axis-feature-media">
+                    <?php axis_story_image('large', true); ?>
+                </div>
+                </article>
+            </section>
             <?php
         }
         wp_reset_postdata();
@@ -41,9 +46,9 @@ foreach ($sections as $section) {
         $recent = new WP_Query(array('posts_per_page' => 8, 'no_found_rows' => true,
             'ignore_sticky_posts' => true, 'post__not_in' => $featured_id ? array($featured_id) : array()));
         if ($recent->have_posts()) {
-            ?><section class="axis-shelf"><h2>新着記事</h2><?php
-            while ($recent->have_posts()) { $recent->the_post(); axis_post_row(); }
-            ?></section><?php
+            ?><section class="axis-shelf axis-home-recent"><h2>RECENT POSTS</h2><div class="axis-home-grid"><?php
+            while ($recent->have_posts()) { $recent->the_post(); axis_post_row(true); }
+            ?></div></section><?php
         }
         wp_reset_postdata();
     } elseif ($section === 'topics') {
