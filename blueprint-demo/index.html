@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blueprint 差分プレビュー — Axis</title>
+<style>
+:root{color-scheme:light;--paper:#f7f5ef;--ink:#222421;--soft:#5c625b;--line:#d5d8d0;--accent:#244638;--panel:#fffdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}header,main{max-width:1120px;margin:auto;padding-inline:clamp(18px,5vw,52px)}header{display:flex;justify-content:space-between;align-items:center;min-height:74px;border-bottom:1px solid var(--line)}a{color:var(--accent)}h1,h2,p{margin-block:0 14px}h1{font-size:clamp(30px,5vw,56px);line-height:1.15;letter-spacing:-.045em}h2{font-size:1.15rem}.intro{margin-block:clamp(34px,6vw,72px) 28px}.intro p,.muted{color:var(--soft)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}.panel{border:1px solid var(--line);background:var(--panel);padding:clamp(16px,3vw,25px);min-width:0}.panel label{display:block;font-weight:650}textarea{display:block;width:100%;min-height:260px;padding:14px;margin:8px 0 16px;background:var(--paper);color:var(--ink);border:1px solid #92978d;border-radius:4px;font:14px/1.65 ui-monospace,monospace;resize:vertical}button{font:inherit;padding:8px 14px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:4px;cursor:pointer}button.primary{background:var(--accent);color:white}button:disabled{opacity:.48;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px}.status{min-height:1.6em;margin-top:12px;color:var(--soft)}.error{color:#a02e1c}.rows{margin:0 0 16px;padding:0;list-style:none}.rows li{border-top:1px solid var(--line);padding:11px 0}.values{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-wrap:anywhere}.values small{display:block;color:var(--soft)}.preview{margin-block:24px 52px}.preview article{margin:18px auto 0;background:var(--paper);padding:24px;border:1px solid var(--line);max-width:100%;overflow-wrap:anywhere}.preview article.phone{width:360px}.sample-section{border-top:1px solid var(--line);padding-top:12px}.preview h3{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 22px}button[aria-pressed=true]{background:var(--accent);color:white}:focus-visible{outline:3px solid #9c531f;outline-offset:3px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+<header><strong>Axis Studio</strong><a href="../preview/">サイトプレビュー</a></header>
+<main>
+<section class="intro"><h1>Blueprint 差分プレビュー</h1><p>JSONを貼り付けると、今の設定と変更後を比較できます。適用はこのデモの中だけで、WordPressには送信されません。</p></section>
+<div class="grid">
+<form class="panel" id="form"><label for="input">Blueprint JSON</label><textarea id="input" spellcheck="false"></textarea><div class="actions"><button class="primary">変更を確認</button><button type="button" id="example">サンプルを読み込む</button></div><p id="input-status" class="status" role="status"></p></form>
+<section class="panel" aria-labelledby="changes"><h2 id="changes">変更内容</h2><p id="status" class="muted" role="status"></p><ul class="rows" id="diff"></ul><div class="actions"><button id="apply" class="primary" disabled>適用</button><button id="reset" disabled>初期状態に戻す</button></div></section>
+</div>
+<section class="panel preview"><h2>表示プレビュー</h2><div class="actions" aria-label="プレビュー幅"><button id="wide" aria-pressed="true">PC幅</button><button id="phone" aria-pressed="false">スマホ幅</button></div><article id="preview"><h3>テクノロジーを、もっと身近に。</h3><div id="sections"></div></article></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sectionNames = {featured:'特集',recent:'新着記事',topics:'カテゴリ',services:'サービス',work:'代表作品',results:'実績・作品一覧',profile:'プロフィール',contact:'問い合わせ'};
+const initial = {sections:['featured','recent','topics'],h1:['system-ui','sans-serif'],h2:['system-ui','sans-serif'],p:['system-ui','sans-serif']};
+const example = {schemaVersion:1,home:{sections:['featured','results','recent','topics']},typography:{h1:['Yu Mincho','serif'],p:['Arial','sans-serif']}};
+let current = structuredClone(initial);
+let proposed = null;
+const fields = {sections:'トップページの構成',h1:'H1のフォント',h2:'H2のフォント',p:'本文のフォント'};
+const own = (object, key) => Object.hasOwn(object,key);
+function objectWithKeys(value, keys) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(key => keys.includes(key));
+}
+function parse() {
+  const raw = $('input').value;
+  if (new TextEncoder().encode(raw).length > 32768) throw Error('JSONは32 KB以内にしてください。');
+  let data;
+  try { data = JSON.parse(raw); } catch { throw Error('JSONの構文を確認してください。'); }
+  if (!objectWithKeys(data,['schemaVersion','home','typography']) || data.schemaVersion !== 1) throw Error('schemaVersion を1にしてください。このデモでは home.sections と typography を確認できます。');
+  const next = structuredClone(current);
+  if (own(data,'home')) {
+    if (!objectWithKeys(data.home,['sections'])) throw Error('このデモで扱う home の項目は sections です。');
+    if (own(data.home,'sections')) {
+      const s = data.home.sections;
+      if (!Array.isArray(s) || !s.every(key => typeof key === 'string' && own(sectionNames,key)) || new Set(s).size !== s.length) throw Error('home.sections には対応するセクションIDを重複なく指定してください。');
+      next.sections = s;
+    }
+  }
+  if (own(data,'typography')) {
+    if (!objectWithKeys(data.typography,['h1','h2','p'])) throw Error('typography には h1、h2、p を指定できます。');
+    for (const [key, value] of Object.entries(data.typography)) {
+      if (!Array.isArray(value) || value.length < 1 || value.length > 12 || !value.every(font => typeof font === 'string' && font.trim() && new TextEncoder().encode(font).length <= 200 && !/[\x00-\x1f\x7f]/.test(font))) throw Error(key + ' のフォント名は、1〜12個の文字列の配列で指定してください。');
+      next[key] = value;
+    }
+  }
+  return next;
+}
+function create(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function label(key, value) {
+  return key === 'sections' ? value.map(id => sectionNames[id]).join(' → ') || '表示なし' : value.join(', ');
+}
+function font(stack) {
+  const generic = ['serif','sans-serif','monospace','system-ui','ui-serif','ui-sans-serif','ui-monospace','ui-rounded','cursive','fantasy','emoji','math','fangsong'];
+  return stack.map(name => generic.includes(name.toLowerCase()) ? name.toLowerCase() : '"' + name.replaceAll('\\','\\\\').replaceAll('"','\\"') + '"').join(', ');
+}
+function render(message) {
+  const shown = proposed ?? current;
+  const changed = Object.keys(fields).filter(key => JSON.stringify(current[key]) !== JSON.stringify(shown[key]));
+  $('status').textContent = message || (changed.length ? changed.length + '件の変更・未適用' : '適用待ちの変更はありません。');
+  $('apply').disabled = !changed.length;
+  $('apply').textContent = changed.length ? changed.length + '件を適用' : '適用';
+  $('reset').disabled = JSON.stringify(current) === JSON.stringify(initial);
+  $('diff').replaceChildren(...changed.map(key => {
+    const row = create('li');
+    const values = create('div',undefined,'values');
+    ['現在','変更後'].forEach((name,i) => {
+      const cell = create('div');
+      cell.append(create('small',name),create('span',label(key,(i ? shown : current)[key])));
+      values.append(cell);
+    });
+    row.append(create('strong',fields[key]),values);
+    return row;
+  }));
+  $('preview').querySelector('h3').style.fontFamily = font(shown.h1);
+  $('sections').replaceChildren(...shown.sections.map(key => {
+    const section = create('section',undefined,'sample-section');
+    const title = create('h4',sectionNames[key]);
+    const body = create('p','このセクションの内容がここに並びます。');
+    title.style.fontFamily = font(shown.h2);
+    body.style.fontFamily = font(shown.p);
+    section.append(title,body);
+    return section;
+  }));
+}
+function compare() {
+  const notice = $('input-status');
+  notice.textContent = '';
+  notice.classList.remove('error');
+  $('input').removeAttribute('aria-invalid');
+  try {
+    proposed = parse();
+    render();
+  } catch (error) {
+    proposed = null;
+    notice.textContent = error.message;
+    notice.classList.add('error');
+    $('input').setAttribute('aria-invalid','true');
+    render();
+  }
+}
+function loadExample() {
+  $('input').value = JSON.stringify(example,null,2);
+  compare();
+}
+$('form').addEventListener('submit',event => { event.preventDefault(); compare(); });
+$('input').addEventListener('input',() => {
+  proposed = null;
+  $('input').removeAttribute('aria-invalid');
+  $('input-status').classList.remove('error');
+  $('input-status').textContent = '';
+  render('「変更を確認」で最新の入力を比較できます。');
+});
+$('example').addEventListener('click',loadExample);
+$('apply').addEventListener('click',() => {
+  if (!proposed) return;
+  current = proposed;
+  proposed = null;
+  render('デモ内に適用しました。');
+});
+$('reset').addEventListener('click',() => {
+  current = structuredClone(initial);
+  proposed = null;
+  render('初期設定に戻しました。');
+});
+for (const id of ['wide','phone']) $(id).addEventListener('click',() => {
+  $('preview').classList.toggle('phone',id === 'phone');
+  $('wide').setAttribute('aria-pressed',String(id === 'wide'));
+  $('phone').setAttribute('aria-pressed',String(id === 'phone'));
+});
+loadExample();
+</script>
+</html>
