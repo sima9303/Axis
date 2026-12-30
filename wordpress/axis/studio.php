@@ -93,36 +93,43 @@ function axis_studio() {
     $error = '';
     $draft_token = '';
     $submitted_json = null;
+    $conflict = false;
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         check_admin_referer('axis_studio');
         $post = wp_unslash($_POST);
         $action = $post['axis_action'] ?? '';
-        if ($action === 'apply') {
+        if (in_array($action, array('apply', 'review_again', 'restore'), true)) {
             $token = $post['draft_token'] ?? '';
-            $draft = axis_get_draft($token);
-            if (!$draft || $draft['base'] !== $current) {
-                $error = '設定が変更されたか、プレビューの有効期限が切れました。もう一度プレビューしてください。';
+            $draft = $action === 'restore' ? array('base' => $current, 'state' => get_option('axis_studio_previous')) : axis_get_draft($token);
+            if (!$draft || !is_array($draft['state'])) {
+                $error = 'レビューの有効期限が切れたか、復元できる設定がありません。';
             } else {
-                $next = $draft['state'];
-                if ($next === $current || update_option('axis_studio_state', $next, false)) {
-                    if ($next !== $current) {
-                        update_option('axis_studio_previous', $current, false);
+                $submitted_json = $draft['json'] ?? null;
+                if ($action === 'apply') {
+                    $result = axis_review_apply($draft);
+                    if (is_wp_error($result)) {
+                        $error = $result->get_error_message();
+                        if ($result->get_error_code() === 'axis_conflict') {
+                            $current = $result->get_error_data();
+                        }
+                        $shown = axis_review_rebase($draft, $current);
+                        $draft_token = $token;
+                        $conflict = $draft['base'] !== $current;
+                    } else {
+                        delete_transient(axis_draft_key($token));
+                        $shown = $current = $draft['state'];
+                        $notice = sprintf('%d件を適用しました。', $result);
                     }
-                    delete_transient(axis_draft_key($token));
-                    $shown = $current = $next;
-                    $notice = '設定を適用しました。';
                 } else {
-                    $error = '設定を保存できませんでした。';
+                    $shown = axis_review_rebase($draft, $current);
+                    $new_token = wp_generate_uuid4();
+                    if (set_transient(axis_draft_key($new_token), array('base' => $current, 'state' => $shown,
+                        'json' => $submitted_json), HOUR_IN_SECONDS)) {
+                        $draft_token = $new_token;
+                    } else {
+                        $error = 'レビューを保存できませんでした。';
+                    }
                 }
-            }
-        } elseif ($action === 'restore') {
-            $previous = get_option('axis_studio_previous');
-            if (is_array($previous) && ($previous === $current || update_option('axis_studio_state', $previous, false))) {
-                delete_option('axis_studio_previous');
-                $shown = $current = $previous;
-                $notice = '前回の設定に戻しました。';
-            } else {
-                $error = '復元できる設定が見つかりませんでした。';
             }
         } elseif ($action === 'preview_form' || $action === 'preview_json') {
             if ($action === 'preview_json' && isset($post['blueprint']) && is_string($post['blueprint'])) {
@@ -159,7 +166,7 @@ function axis_studio() {
                     }
                 }
                 $token = wp_generate_uuid4();
-                if (set_transient(axis_draft_key($token), array('base' => $current, 'state' => $shown), HOUR_IN_SECONDS)) {
+                if (set_transient(axis_draft_key($token), array('base' => $current, 'state' => $shown, 'json' => $submitted_json), HOUR_IN_SECONDS)) {
                     $draft_token = $token;
                 } else {
                     $error = 'プレビューを保存できませんでした。';
@@ -167,6 +174,7 @@ function axis_studio() {
             }
         }
     }
+    $changes = axis_review_changes($current, $shown);
     $labels = axis_sections();
     $active = $shown['blueprint']['home']['sections'];
     $order = array_merge($active, array_diff(array_keys($labels), $active));
@@ -191,6 +199,27 @@ function axis_studio() {
         <?php if ($notice) { ?><div class="notice notice-success"><p><?php echo esc_html($notice); ?></p></div><?php } ?>
         <?php if ($error && $submitted_json === null) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
         <?php if ($draft_token) { ?>
+            <section aria-labelledby="axis-review-title">
+                <h2 id="axis-review-title">公開設定への変更を確認</h2>
+                <p role="status"><?php echo esc_html($changes ? sprintf('%d件の変更・未適用', count($changes)) : '変更なし'); ?></p>
+                <?php if ($conflict) { ?><p role="alert"><?php echo esc_html($error); ?></p><?php } ?>
+                <dl>
+                    <?php foreach ($changes as $change) { ?>
+                        <dt><strong><?php echo esc_html($change['label']); ?></strong></dt>
+                        <dd>現在：<?php echo esc_html(axis_review_value($change, 'before')); ?><br>
+                            <?php echo $conflict ? '要求値' : '適用後'; ?>：<?php echo esc_html(axis_review_value($change, 'after')); ?></dd>
+                    <?php } ?>
+                </dl>
+                <?php if ($conflict) { ?>
+                    <form method="post">
+                        <?php wp_nonce_field('axis_studio'); ?>
+                        <input type="hidden" name="draft_token" value="<?php echo esc_attr($draft_token); ?>">
+                        <button class="button button-primary" name="axis_action" value="review_again">最新の設定で再レビュー</button>
+                    </form>
+                <?php } ?>
+            </section>
+            <?php if (!$conflict && $changes) { ?>
+
             <h2>変更のプレビュー</h2>
             <ul>
                 <?php if ($active !== $current['blueprint']['home']['sections']) { ?>
@@ -252,9 +281,10 @@ function axis_studio() {
             <form method="post">
                 <?php wp_nonce_field('axis_studio'); ?>
                 <input type="hidden" name="draft_token" value="<?php echo esc_attr($draft_token); ?>">
-                <p><button class="button button-primary" name="axis_action" value="apply">この設定を適用</button>
-                    <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=axis-studio')); ?>">プレビューを閉じる</a></p>
+                <p><button class="button button-primary" name="axis_action" value="apply"><?php echo esc_html(sprintf('%d件を適用', count($changes))); ?></button>
+                    <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=axis-studio')); ?>">レビューを閉じる</a></p>
             </form>
+            <?php } ?>
         <?php } ?>
         <h2>トップページ</h2>
         <form method="post">
@@ -325,7 +355,7 @@ function axis_studio() {
         <?php if (get_option('axis_studio_previous')) { ?>
             <form method="post">
                 <?php wp_nonce_field('axis_studio'); ?>
-                <p><button class="button" name="axis_action" value="restore">前回の設定に戻す</button></p>
+                <p><button class="button" name="axis_action" value="restore">前回の設定を復元する前に確認</button></p>
             </form>
         <?php } ?>
     </div>

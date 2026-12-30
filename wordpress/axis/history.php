@@ -18,20 +18,9 @@ function axis_record_change($operation, $target) {
 }
 
 function axis_record_studio_change($before, $after) {
-    foreach (array('sections' => 'トップページの構成', 'featured' => '特集記事') as $key => $label) {
-        if (($before['blueprint']['home'][$key] ?? null) !== ($after['blueprint']['home'][$key] ?? null)) {
-            axis_record_change('保存', 'Axis Studio / ' . $label);
-        }
-    }
-    foreach (array('h1', 'h2', 'p') as $tag) {
-        if (($before['blueprint']['typography'][$tag] ?? null) !== ($after['blueprint']['typography'][$tag] ?? null)) {
-            axis_record_change('保存', 'Axis Studio / フォント / ' . strtoupper($tag));
-        }
-    }
-    foreach (array_unique(array_merge(array_keys($before['pages'] ?? array()), array_keys($after['pages'] ?? array()))) as $section) {
-        if (($before['pages'][$section] ?? null) !== ($after['pages'][$section] ?? null)) {
-            axis_record_change('保存', 'Axis Studio / 固定ページの割り当て / ' . $section);
-        }
+    foreach (axis_review_changes($before, $after) as $change) {
+        axis_record_change('保存：' . axis_review_value($change, 'before') . ' → ' .
+            axis_review_value($change, 'after'), 'Axis Studio / ' . $change['label']);
     }
 }
 

@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
 }
 
 require get_template_directory() . '/blueprint.php';
+require get_template_directory() . '/review.php';
 require get_template_directory() . '/studio.php';
 require get_template_directory() . '/updates.php';
 require get_template_directory() . '/article.php';
