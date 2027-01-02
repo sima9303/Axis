@@ -83,6 +83,7 @@ function axis_show_history() {
     <?php if (!$changes) { ?>
         <p>変更履歴はまだありません。</p>
     <?php } else { ?>
+        <div class="axis-history-scroll" role="region" aria-label="変更履歴" tabindex="0">
         <table class="widefat striped">
             <thead><tr><th scope="col">日時</th><th scope="col">変更者</th><th scope="col">対象</th><th scope="col">操作</th></tr></thead>
             <tbody>
@@ -104,6 +105,7 @@ function axis_show_history() {
             <?php } ?>
             </tbody>
         </table>
+        </div>
     <?php }
 }
 

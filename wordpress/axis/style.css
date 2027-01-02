@@ -1,7 +1,7 @@
 /*
 Theme Name: Axis
 Description: 雑誌のようなタイポグラフィと、Blueprintで調整できるWordPressテーマ。
-Version: 00.0.030
+Version: 00.0.040
 Update URI: https://github.com/sima9303/Axis
 Requires at least: 6.4
 Requires PHP: 7.4
@@ -163,3 +163,35 @@ time { color:var(--muted); font-size:.85rem; }
 }
 .axis-feature-media img:last-child { clip-path:none; }
 .axis-home-grid .axis-row-image img { aspect-ratio:16 / 9; }
+
+/* Cuemark 00.0.133 / Publication, Editorial, Standard, Graphite. */
+:root, :root[data-theme] {
+    --paper:var(--cm-bg-desk); --ink:var(--cm-fg-default);
+    --muted:var(--cm-fg-secondary); --line:var(--cm-border-default);
+    --accent:var(--cm-brand-signature);
+    color-scheme:light;
+}
+:root[data-theme="dark"] { color-scheme:dark; }
+body {font-family:var(--cm-font-ui)}
+.axis-main :where(h1,h2,.axis-row h3) {font-family:var(--cm-font-serif)}
+.axis-main .axis-prose {font-family:var(--cm-font-serif);max-width:var(--cm-measure);line-height:var(--cm-leading-body)}
+.axis-main h1,.axis-main h2,.axis-main p {word-break:auto-phrase;overflow-wrap:anywhere}
+.axis-main :focus-visible,.axis-masthead :focus-visible {outline:2px solid var(--cm-border-focus);outline-offset:3px}
+.axis-appearance {position:relative}
+.axis-appearance summary {cursor:pointer;min-height:44px;padding:8px;font-size:.84rem}
+.axis-appearance > div {position:absolute;z-index:3;inset-inline-end:0;min-width:190px;padding:var(--cm-space-3);border:1px solid var(--line);background:var(--cm-bg-raised)}
+.axis-appearance select {width:100%;min-height:44px;color:var(--ink);background:var(--paper)}
+.axis-masthead nav a {display:inline-flex;align-items:center;min-height:44px}
+.axis-article-meta {display:flex;flex-wrap:wrap;gap:var(--cm-space-2) var(--cm-space-4);color:var(--muted);font-size:.875rem}
+.axis-link-preview {container-type:inline-size;margin-block:var(--cm-space-6)}
+.axis-link-card {display:flex;align-items:center;gap:var(--cm-space-3);min-height:44px;padding:var(--cm-space-4);border-inline-start:2px solid var(--cm-border-strong);background:var(--cm-bg-surface);text-decoration:none;line-height:1.45}
+.axis-link-card > span:first-child {flex:1;min-width:0;overflow-wrap:anywhere}
+.axis-link-card:hover strong {text-decoration:underline}
+.axis-link-host {display:block;color:var(--muted);font:.78em var(--cm-font-mono);margin-bottom:var(--cm-space-1)}
+.axis-link-card img {width:clamp(75px,21cqi,140px);aspect-ratio:1.45;object-fit:cover;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+@container (max-width:315px) {.axis-link-card img {display:none}}
+.axis-related {margin-block:var(--cm-space-8);border-block-start:1px solid var(--line);padding-top:var(--cm-space-4)}
+.axis-related li {margin-block:var(--cm-space-2)}
+.axis-feature-media,.axis-home-grid .axis-row-image {background:var(--cm-bg-sunken)}
+@media(max-width:390px){.axis-header-search summary,.axis-appearance summary,.axis-menu-toggle {padding-inline:4px;font-size:.78rem}.axis-masthead-top {flex-wrap:wrap}}
+@media(forced-colors:active){.axis-link-card img {clip-path:none}}

@@ -11,6 +11,16 @@
                 <summary>検索</summary>
                 <?php get_search_form(); ?>
             </details>
+            <details class="axis-appearance" hidden>
+                <summary>表示設定</summary>
+                <div><label for="axis-color-mode">配色</label>
+                    <select id="axis-color-mode">
+                        <option value="system">端末設定に合わせる</option>
+                        <option value="light">ライト</option>
+                        <option value="dark">ダーク</option>
+                    </select>
+                </div>
+            </details>
             <button class="axis-menu-toggle" type="button" aria-expanded="false" aria-controls="axis-primary-nav" hidden>メニュー</button>
         </div>
         <nav id="axis-primary-nav" aria-label="メインナビゲーション">

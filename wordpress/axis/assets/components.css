@@ -1,0 +1,392 @@
+/* Cuemark components 00.0.133
+   各部品のコメントに、効かせている原則番号（README参照）を書く。 */
+
+.cm-btn {
+  display: inline-flex; align-items: center; gap: var(--cm-space-2);
+  min-height: 40px; padding: 0 var(--cm-space-5);
+  border-radius: var(--cm-radius-m); border: 1px solid transparent;
+  font: 600 var(--cm-text-m)/1 var(--cm-font-ui); cursor: pointer;
+  transition: background var(--cm-motion-fast) var(--cm-ease), transform var(--cm-motion-fast) var(--cm-ease);
+}
+.cm-btn:active { transform: scale(0.98); }
+.cm-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+/* 主操作は現在のタスク・ビューごとに一つを基本とする。 */
+.cm-btn--primary { background: var(--cm-bg-accent); color: var(--cm-fg-on-accent); }
+.cm-btn--primary:hover:not(:disabled) { background: var(--cm-bg-accent-hover); }
+.cm-btn--secondary { background: var(--cm-bg-raised); color: var(--cm-fg-default); border-color: var(--cm-border-strong); }
+.cm-btn--secondary:hover:not(:disabled) { background: var(--cm-bg-hover); }
+.cm-btn--ghost { background: transparent; color: var(--cm-fg-secondary); }
+.cm-btn--ghost:hover:not(:disabled) { background: var(--cm-bg-hover); color: var(--cm-fg-default); }
+/* 原則5: 破壊的操作は一段重く。ただし確認連打ではなくUndoとセットで */
+.cm-btn--danger { background: transparent; color: var(--cm-action-danger-text); border-color: var(--cm-border-strong); }
+/* Destructive intent stays visible; the filled treatment is interaction feedback, not confirmation. */
+@media (hover: hover) {
+  .cm-btn--danger:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--cm-action-danger-bg); color: var(--cm-action-danger-fg);
+    border-color: var(--cm-action-danger-bg);
+  }
+}
+.cm-btn--danger:focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--cm-action-danger-bg); color: var(--cm-action-danger-fg);
+  border-color: var(--cm-action-danger-bg);
+}
+.cm-btn--danger:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--cm-action-danger-bg-active); color: var(--cm-action-danger-fg);
+  border-color: var(--cm-action-danger-bg-active);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cm-border-focus);
+  outline-offset: 2px;
+}
+
+/* 原則1: 現在地を常時置くSpine Bar */
+.cm-spine-bar {
+  display: flex; align-items: center; gap: var(--cm-space-3);
+  padding: var(--cm-space-2) var(--cm-space-4);
+  background: var(--cm-plate-bg); border: 1px solid var(--cm-plate-border);
+  backdrop-filter: var(--cm-plate-blur); -webkit-backdrop-filter: var(--cm-plate-blur);
+  border-radius: var(--cm-radius-l); box-shadow: var(--cm-shadow-raised);
+  font: var(--cm-text-s)/1.4 var(--cm-font-ui); color: var(--cm-fg-secondary);
+}
+.cm-spine-bar .cm-ribbon {
+  width: 6px; align-self: stretch; border-radius: 3px;
+  background: var(--cm-bg-accent); flex: none;
+}
+.cm-spine-bar strong { color: var(--cm-fg-default); font-family: var(--cm-font-display); }
+
+/* 原則2: 塊に分けるカード。主役以外は静かに */
+.cm-card {
+  background: var(--cm-bg-surface); border: 1px solid var(--cm-border-default);
+  border-radius: var(--cm-radius-l); padding: var(--cm-space-5);
+}
+.cm-card h3 { margin: 0 0 var(--cm-space-2); font: 700 var(--cm-text-l)/1.4 var(--cm-font-display); color: var(--cm-fg-default); }
+.cm-card p { margin: 0; font: var(--cm-text-m)/var(--cm-leading-body) var(--cm-font-ui); color: var(--cm-fg-secondary); }
+.cm-meta { font: var(--cm-text-xs)/1.5 var(--cm-font-ui); color: var(--cm-fg-subtle); letter-spacing: 0.04em; }
+
+/* 原則3・5: 入力はラベル・ヒント・エラーをその場に */
+.cm-field label { display: block; margin-bottom: var(--cm-space-1); font: 600 var(--cm-text-s)/1.4 var(--cm-font-ui); color: var(--cm-fg-default); }
+.cm-field .cm-hint { margin: 0 0 var(--cm-space-2); font: var(--cm-text-xs)/1.5 var(--cm-font-ui); color: var(--cm-fg-subtle); }
+.cm-input {
+  width: 100%; min-height: 42px; padding: 0 var(--cm-space-3);
+  background: var(--cm-bg-raised); color: var(--cm-fg-default);
+  border: 1px solid var(--cm-border-strong); border-radius: var(--cm-radius-m);
+  font: var(--cm-text-m)/1.4 var(--cm-font-ui);
+}
+.cm-input::placeholder { color: var(--cm-fg-subtle); }
+.cm-field--error .cm-input { border-color: var(--cm-status-error-border); }
+.cm-error { margin-top: var(--cm-space-1); font: var(--cm-text-xs)/1.5 var(--cm-font-ui); color: var(--cm-status-error-fg); }
+
+/* 状態は色だけで伝えない: タグは文言必須 */
+.cm-tag {
+  display: inline-flex; align-items: center; gap: var(--cm-space-1);
+  padding: 2px var(--cm-space-2); border-radius: 999px;
+  border: 1px solid var(--cm-border-strong);
+  font: 600 var(--cm-text-xs)/1.6 var(--cm-font-ui); color: var(--cm-fg-secondary);
+}
+.cm-tag--warn { border-style: dashed; color: var(--cm-status-warning-fg); border-color: var(--cm-status-warning-border); }
+
+/* 原則1・6: 進捗は数値併記。煽る文言を付けない */
+.cm-progress { display: flex; align-items: center; gap: var(--cm-space-3); font: var(--cm-text-s)/1 var(--cm-font-ui); color: var(--cm-fg-secondary); }
+.cm-progress-track { flex: 1; height: 6px; border-radius: 3px; background: var(--cm-bg-sunken); overflow: hidden; }
+.cm-progress-fill { height: 100%; border-radius: 3px; background: var(--cm-fg-gold); transition: width var(--cm-motion-base) var(--cm-ease); }
+
+/* 原則5: 確認よりUndo。トーストに取り消しを付ける */
+.cm-toast {
+  display: flex; align-items: center; gap: var(--cm-space-4);
+  padding: var(--cm-space-3) var(--cm-space-4);
+  background: var(--cm-bg-raised); border: 1px solid var(--cm-border-default);
+  border-radius: var(--cm-radius-m); box-shadow: var(--cm-shadow-panel);
+  font: var(--cm-text-m)/1.4 var(--cm-font-ui); color: var(--cm-fg-default);
+}
+.cm-toast button { background: none; border: none; cursor: pointer; font: 700 var(--cm-text-m)/1 var(--cm-font-ui); color: var(--cm-fg-accent); padding: var(--cm-space-1); }
+
+/* 原則3・7: 空状態には次の一手を1つだけ置く */
+.cm-empty {
+  text-align: center; padding: var(--cm-space-10) var(--cm-space-5);
+  border: 1px dashed var(--cm-border-strong); border-radius: var(--cm-radius-l);
+  color: var(--cm-fg-secondary); font: var(--cm-text-m)/var(--cm-leading-body) var(--cm-font-ui);
+}
+.cm-empty h3 { margin: 0 0 var(--cm-space-2); font: 700 var(--cm-text-l)/1.4 var(--cm-font-display); color: var(--cm-fg-default); }
+.cm-empty .cm-btn { margin-top: var(--cm-space-4); }
+
+/* 原則4: 選択肢の整理。セグメントは3つまでを目安に */
+.cm-segmented {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--cm-bg-sunken); border-radius: var(--cm-radius-m);
+}
+.cm-segmented button {
+  border: none; background: transparent; cursor: pointer;
+  padding: var(--cm-space-2) var(--cm-space-4); border-radius: var(--cm-radius-s);
+  font: 600 var(--cm-text-s)/1 var(--cm-font-ui); color: var(--cm-fg-secondary);
+}
+.cm-segmented button[aria-selected="true"] {
+  background: var(--cm-bg-raised); color: var(--cm-fg-default); box-shadow: var(--cm-shadow-raised);
+}
+
+/* 原則1・4: リストは現在地と件数が見える形に。選択中は面＋太字で示す */
+.cm-list { display: grid; gap: 2px; }
+.cm-list-item {
+  display: flex; align-items: center; gap: var(--cm-space-3);
+  padding: var(--cm-space-3) var(--cm-space-4);
+  border-radius: var(--cm-radius-m); border: 1px solid transparent;
+  font: var(--cm-text-m)/1.4 var(--cm-font-ui); color: var(--cm-fg-secondary);
+  background: transparent; cursor: pointer; text-align: left; width: 100%;
+}
+.cm-list-item:hover { background: var(--cm-bg-hover); color: var(--cm-fg-default); }
+.cm-list-item[aria-current="true"] {
+  background: var(--cm-bg-selected); color: var(--cm-fg-default); font-weight: 700;
+}
+.cm-list-item .cm-count { margin-left: auto; font-size: var(--cm-text-xs); color: var(--cm-fg-subtle); font-weight: 400; }
+
+/* 原則6: オン／オフは文言でも示す。記録の有無のような大事な状態は特に */
+.cm-switch { display: inline-flex; align-items: center; gap: var(--cm-space-3); cursor: pointer;
+  font: 600 var(--cm-text-m)/1.4 var(--cm-font-ui); color: var(--cm-fg-default); }
+.cm-switch input { appearance: none; width: 46px; height: 26px; margin: 0; flex: none;
+  border-radius: 999px; background: var(--cm-bg-sunken); border: 1px solid var(--cm-border-strong);
+  position: relative; cursor: pointer; transition: background var(--cm-motion-fast) var(--cm-ease); }
+.cm-switch input::after { content: ""; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--cm-bg-raised);
+  box-shadow: var(--cm-shadow-raised); transition: left var(--cm-motion-fast) var(--cm-ease); }
+.cm-switch input:checked { background: var(--cm-bg-accent); border-color: var(--cm-bg-accent); }
+.cm-switch input:checked::after { left: 22px; }
+.cm-switch .cm-switch-state { font-size: var(--cm-text-xs); color: var(--cm-fg-subtle); font-weight: 400; }
+
+/* 原則5: ダイアログは最後の手段。使うなら選択肢の結果を文言に書く */
+.cm-dialog {
+  background: var(--cm-bg-raised); border: 1px solid var(--cm-border-default);
+  border-radius: var(--cm-radius-xl); box-shadow: var(--cm-shadow-panel);
+  padding: var(--cm-space-6); max-width: 420px;
+}
+.cm-dialog h3 { margin: 0 0 var(--cm-space-2); font: 700 var(--cm-text-l)/1.4 var(--cm-font-display); color: var(--cm-fg-default); }
+.cm-dialog p { margin: 0 0 var(--cm-space-5); font: var(--cm-text-m)/var(--cm-leading-body) var(--cm-font-ui); color: var(--cm-fg-secondary); }
+.cm-dialog .row { display: flex; gap: var(--cm-space-3); justify-content: flex-end; flex-wrap: wrap; }
+
+/* --- A群: フォーム部品（2026-12-29モック） --- */
+/* 原則4・6: チェックは送信で確定、スイッチは即時反映。混同しない */
+.cm-check, .cm-radio { display: flex; align-items: flex-start; gap: var(--cm-space-3);
+  padding: var(--cm-space-2) var(--cm-space-3); border-radius: var(--cm-radius-s); cursor: pointer;
+  font: var(--cm-text-m)/1.5 var(--cm-font-ui); color: var(--cm-fg-default); }
+.cm-check:hover, .cm-radio:hover { background: var(--cm-bg-hover); }
+.cm-check input, .cm-radio input { appearance: none; width: 20px; height: 20px; margin: 2px 0 0; flex: none;
+  border: 1.5px solid var(--cm-border-strong); background: var(--cm-bg-raised); cursor: pointer;
+  display: grid; place-content: center; transition: background var(--cm-motion-fast) var(--cm-ease); }
+.cm-check input { border-radius: 6px; }
+.cm-radio input { border-radius: 50%; }
+.cm-check input:checked, .cm-check input:indeterminate { background: var(--cm-bg-accent); border-color: var(--cm-bg-accent); }
+.cm-check input:checked::after { content: ""; width: 10px; height: 6px;
+  border-left: 2.5px solid var(--cm-fg-on-accent); border-bottom: 2.5px solid var(--cm-fg-on-accent);
+  transform: rotate(-45deg) translate(1px,-1px); }
+.cm-check input:indeterminate::after { content: ""; width: 10px; height: 2.5px; background: var(--cm-fg-on-accent); }
+.cm-radio input:checked { border-color: var(--cm-bg-accent); }
+.cm-radio input:checked::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cm-bg-accent); }
+.cm-check small, .cm-radio small { display: block; color: var(--cm-fg-subtle); font-size: var(--cm-text-xs); }
+.cm-check:has(input:disabled), .cm-radio:has(input:disabled) { opacity: .45; cursor: default; }
+.cm-choice-group { border: 1px solid var(--cm-border-default); border-radius: var(--cm-radius-l);
+  padding: var(--cm-space-3); display: grid; gap: 2px; background: var(--cm-bg-surface); }
+.cm-choice-group legend, .cm-choice-group .cm-legend { font: 600 var(--cm-text-s)/1.4 var(--cm-font-ui);
+  color: var(--cm-fg-default); padding: 0 var(--cm-space-2); }
+
+/* セレクト・日付: 入力欄と同じ面。矢印は装飾でなく「選べる」手がかり */
+.cm-select, .cm-date { width: 100%; min-height: 42px; padding: 0 var(--cm-space-3);
+  background: var(--cm-bg-raised); color: var(--cm-fg-default);
+  border: 1px solid var(--cm-border-strong); border-radius: var(--cm-radius-m);
+  font: var(--cm-text-m)/1.4 var(--cm-font-ui); }
+.cm-select { appearance: none; padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--cm-fg-secondary) 50%), linear-gradient(135deg, var(--cm-fg-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
+
+/* テキストエリア: 残り文字数を常時表示（原則1） */
+.cm-textarea { width: 100%; min-height: 96px; padding: var(--cm-space-3); resize: vertical;
+  background: var(--cm-bg-raised); color: var(--cm-fg-default);
+  border: 1px solid var(--cm-border-strong); border-radius: var(--cm-radius-m);
+  font: var(--cm-text-m)/var(--cm-leading-body) var(--cm-font-ui); }
+.cm-counter { text-align: right; font: var(--cm-text-xs)/1.5 var(--cm-font-mono); color: var(--cm-fg-subtle); }
+.cm-counter--over { color: var(--cm-status-error-fg); font-weight: 700; }
+
+/* 検索: クリアと件数をセットで（原則1・5） */
+.cm-search { display: flex; align-items: center; gap: var(--cm-space-2);
+  background: var(--cm-bg-raised); border: 1px solid var(--cm-border-strong);
+  border-radius: var(--cm-radius-m); padding: 0 var(--cm-space-2) 0 var(--cm-space-3); min-height: 42px; }
+.cm-search input { flex: 1; border: none; background: none; outline: none;
+  font: var(--cm-text-m)/1.4 var(--cm-font-ui); color: var(--cm-fg-default); }
+.cm-search .cm-count { font: var(--cm-text-xs)/1 var(--cm-font-mono); color: var(--cm-fg-subtle); white-space: nowrap; }
+.cm-search button { border: none; background: none; cursor: pointer; color: var(--cm-fg-secondary);
+  font: 600 var(--cm-text-s)/1 var(--cm-font-ui); padding: var(--cm-space-2); border-radius: var(--cm-radius-s); }
+.cm-search button:hover { background: var(--cm-bg-hover); color: var(--cm-fg-default); }
+.cm-search:focus-within { outline: 2px solid var(--cm-border-focus); outline-offset: 2px; }
+
+/* スライダー: 現在値を数値で常時表示（原則1） */
+.cm-slider { display: grid; gap: var(--cm-space-1); }
+.cm-slider .cm-slider-head { display: flex; justify-content: space-between; align-items: baseline;
+  font: 600 var(--cm-text-s)/1.4 var(--cm-font-ui); color: var(--cm-fg-default); }
+.cm-slider output { font: 700 var(--cm-text-m)/1 var(--cm-font-mono); color: var(--cm-fg-accent); }
+.cm-slider input[type="range"] { width: 100%; accent-color: var(--cm-bg-accent); min-height: 32px; cursor: pointer; }
+.cm-slider .cm-slider-scale { display: flex; justify-content: space-between;
+  font: var(--cm-text-xs)/1 var(--cm-font-mono); color: var(--cm-fg-subtle); }
+
+/* 未保存バー（Polaris Save Bar借用）: 状態を画面に置く */
+.cm-save-bar { display: flex; align-items: center; gap: var(--cm-space-3);
+  padding: var(--cm-space-2) var(--cm-space-4);
+  background: var(--cm-plate-bg); border: 1px solid var(--cm-plate-border);
+  backdrop-filter: var(--cm-plate-blur); -webkit-backdrop-filter: var(--cm-plate-blur);
+  border-radius: var(--cm-radius-l); box-shadow: var(--cm-shadow-raised);
+  font: var(--cm-text-s)/1.4 var(--cm-font-ui); color: var(--cm-fg-secondary); }
+.cm-save-bar .cm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cm-fg-gold); flex: none; }
+.cm-save-bar--saved .cm-dot { background: var(--cm-status-success-border); }
+.cm-save-bar .spacer { flex: 1; }
+
+/* フィードバック使い分け: バナー=持続する状態（Atlassian/Polaris） */
+.cm-banner { display:flex; gap:var(--cm-space-3); align-items:flex-start;
+  padding:var(--cm-space-3) var(--cm-space-4); border:1px solid var(--cm-border-strong);
+  border-left:3px solid var(--cm-fg-gold); border-radius:var(--cm-radius-l);
+  background:var(--cm-layer-01); color:var(--cm-on-surface);
+  font:var(--cm-text-m)/1.6 var(--cm-font-ui); }
+.cm-banner strong { font-weight:700; }
+.cm-banner--critical { border-left-color:var(--cm-status-error-border); } /* 危険・エラーの独立ロール */
+/* Geist: loadingでもfocusを失わせない。文言で状態を言う */
+.cm-btn[aria-busy="true"] { opacity:.65; cursor:progress; }
+
+/* プレートは手がかり層だけ。本文・カード・入力は不透明な面のまま（Appleの層分離） */
+@media (prefers-reduced-transparency: reduce) {
+  .cm-spine-bar, .cm-save-bar { background: var(--cm-bg-raised); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+.cm-data { font-family: var(--cm-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Content style: optional typography helpers. */
+.cm-heading:lang(ja), .cm-prose:lang(ja), .cm-phrase:lang(ja) {
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+  letter-spacing: normal;
+}
+@supports (word-break: auto-phrase) {
+  .cm-heading:lang(ja), .cm-prose:lang(ja), .cm-phrase:lang(ja) {
+    word-break: auto-phrase;
+  }
+}
+.cm-prose { max-inline-size: var(--cm-measure); font-family: var(--cm-font-serif); line-height: var(--cm-leading-body); }
+/* Dot Display: optional, short display labels; ordinary text is the fallback. */
+.cm-dot-display { font-family: var(--cm-font-mono); font-variant-numeric: tabular-nums; display: inline-block; max-inline-size: 100%; color: inherit; }
+.cm-dot-ready { position: relative; line-height: 1; }
+.cm-dot-ready > svg { display: block; inline-size: calc(var(--cm-dot-ratio) * 1em); max-inline-size: 100%; block-size: auto; }
+.cm-dot-ready > .cm-dot-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Explicit status variants. Keep a text label and meaningful recovery/action. */
+.cm-banner--error { background: var(--cm-status-error-bg); color: var(--cm-status-error-fg); border-color: var(--cm-status-error-border); border-left-color: var(--cm-status-error-border); }
+.cm-banner--warning { background: var(--cm-status-warning-bg); color: var(--cm-status-warning-fg); border-color: var(--cm-status-warning-border); border-left-color: var(--cm-status-warning-border); }
+.cm-banner--success { background: var(--cm-status-success-bg); color: var(--cm-status-success-fg); border-color: var(--cm-status-success-border); border-left-color: var(--cm-status-success-border); }
+.cm-banner--info { background: var(--cm-status-info-bg); color: var(--cm-status-info-fg); border-color: var(--cm-status-info-border); border-left-color: var(--cm-status-info-border); }
+
+
+/* Intelligent UI / composition: 原則2・3・4・8。枠を持たない配置部品。 */
+.cm-stack { display: flex; flex-direction: column; gap: var(--cm-space-3); min-inline-size: 0; }
+.cm-stack > * { margin-block: 0; min-inline-size: 0; }
+.cm-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cm-space-2) var(--cm-space-3); }
+.cm-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--cm-space-4); }
+.cm-split > * { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Comparable values in a native table; isolate overflow rather than the entire page. */
+.cm-table-wrap { max-inline-size: 100%; overflow-x: auto; }
+.cm-table { width: 100%; border-collapse: collapse; text-align: start; font: var(--cm-text-m)/1.5 var(--cm-font-ui); }
+.cm-table caption { text-align: start; font-weight: 600; padding-block-end: var(--cm-space-2); }
+.cm-table th, .cm-table td { text-align: start; padding: var(--cm-space-3); border-block-end: 1px solid var(--cm-border-default); vertical-align: top; }
+.cm-table thead th { background: var(--cm-bg-sunken); color: var(--cm-fg-default); }
+.cm-table .cm-data { text-align: end; white-space: nowrap; }
+
+/* A number with its meaning and units. No card, border or highlight by default. */
+.cm-metric { margin: 0; min-inline-size: 0; }
+.cm-metric dt { color: var(--cm-fg-secondary); font: var(--cm-text-s)/1.5 var(--cm-font-ui); }
+.cm-metric dd { margin: 0; font: 600 var(--cm-text-l)/1.5 var(--cm-font-mono); font-variant-numeric: tabular-nums; }
+.cm-view[hidden], .cm-progressive [hidden] { display: none !important; }
+.cm-progressive { min-inline-size: 0; }
+.cm-progressive-status { color: var(--cm-fg-secondary); font: var(--cm-text-s)/1.5 var(--cm-font-ui); min-block-size: 1.5em; }
+.cm-disclosure { border-block-start: 1px solid var(--cm-border-default); padding-block: var(--cm-space-3); }
+.cm-disclosure > summary { cursor: pointer; color: var(--cm-fg-default); font-weight: 600; }
+.cm-disclosure[open] > summary { margin-block-end: var(--cm-space-3); }
+.cm-btn[aria-disabled="true"] { opacity: .65; cursor: default; }
+
+
+/* AI workflows: original Cuemark components; status, review and evidence remain readable without animation. */
+.cm-run { display: grid; gap: var(--cm-space-4); min-inline-size: 0; }
+.cm-run-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--cm-space-2); }
+.cm-run-header h3 { margin: 0; font: 600 var(--cm-text-l)/1.4 var(--cm-font-display); }
+.cm-run-state { margin: 0; font: var(--cm-text-s)/1.5 var(--cm-font-ui); color: var(--cm-fg-secondary); }
+.cm-run-log { list-style: none; margin: 0; padding: 0; }
+.cm-run-log > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--cm-space-2) var(--cm-space-3); padding: var(--cm-space-3) 0; border-block-start: 1px solid var(--cm-border-default); }
+.cm-run-log > li > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.cm-run-log strong { font-weight: 600; }
+.cm-run-log small { display: block; color: var(--cm-fg-secondary); font-size: var(--cm-text-s); }
+.cm-run-log [data-state="active"] strong { color: var(--cm-fg-accent); }
+.cm-run-log [data-state="failed"] .cm-run-step-state { color: var(--cm-status-error-fg); }
+.cm-run-step-state { text-align: end; color: var(--cm-fg-secondary); font: var(--cm-text-xs)/1.5 var(--cm-font-ui); }
+.cm-review { display: grid; gap: var(--cm-space-3); border: 1px solid var(--cm-border-strong); border-radius: var(--cm-radius-m); background: var(--cm-bg-surface); padding: var(--cm-space-4); min-inline-size: 0; }
+.cm-review h3, .cm-review p { margin: 0; }
+.cm-review-change { margin: 0; display: grid; gap: var(--cm-space-2); }
+.cm-review-change > div { display: grid; grid-template-columns: minmax(4em, auto) minmax(0,1fr); align-items: baseline; gap: var(--cm-space-3); }
+.cm-review-change dt { color: var(--cm-fg-secondary); font-size: var(--cm-text-s); }
+.cm-review-change dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.cm-source-list { list-style: none; margin: 0; padding: 0; }
+.cm-source-list li { padding: var(--cm-space-2) 0; border-block-start: 1px solid var(--cm-border-default); }
+.cm-source-list a { color: var(--cm-fg-default); text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.cm-source-list small { display: block; color: var(--cm-fg-secondary); font-size: var(--cm-text-xs); }
+.cm-run [hidden] { display: none !important; }
+
+/* Motion: state entry only; use tokens and avoid blanking already available content. */
+.cm-motion-enter { animation: cm-enter var(--cm-motion-base) var(--cm-ease) both; }
+@keyframes cm-enter { from { opacity: 0; transform: translateY(var(--cm-space-1)); } to { opacity: 1; transform: none; } }
+.cm-motion-disclosure[open] > .cm-motion-body { animation: cm-enter var(--cm-motion-base) var(--cm-ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .cm-motion-enter, .cm-motion-disclosure[open] > .cm-motion-body { animation: none; }
+  .cm-btn:active { transform: none; }
+}
+/* Icon role: consistent 24x24 viewBox, 1.75-unit stroke defined in the original sprite. */
+.cm-icon { inline-size: 1.25em; block-size: 1.25em; flex: none; display: inline-block; vertical-align: -.18em; color: inherit; }
+.cm-icon--small { inline-size: 1em; block-size: 1em; }
+.cm-icon--large { inline-size: 1.5em; block-size: 1.5em; }
+.cm-icon-btn { justify-content: center; min-inline-size: 40px; padding-inline: var(--cm-space-2); }
+.cm-cta-group { display: flex; flex-wrap: wrap; gap: var(--cm-space-2); align-items: center; }
+
+.cm-number { display: inline-block; font-family: var(--cm-font-mono); font-variant-numeric: tabular-nums; }
+.cm-number.cm-number-updated { animation: cm-enter var(--cm-motion-fast) var(--cm-ease) both; }
+.cm-sort-list { margin: 0; padding-inline-start: var(--cm-space-6); }
+.cm-sort-list li { padding: var(--cm-space-2) 0; border-block-end: 1px solid var(--cm-border-default); }
+.cm-sort-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--cm-space-2); }
+@media (max-width: 480px) { .cm-sort-row { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .cm-number.cm-number-updated { animation: none; } }
+
+/* Optional density: only explicitly marked rows; existing controls unaffected. */
+.cm-density-row { display:flex; align-items:center; gap:var(--cm-space-3); min-block-size:var(--cm-density-min); padding-block:var(--cm-density-pad); padding-inline:var(--cm-space-3); box-sizing:border-box; border-block-end:1px solid var(--cm-border-default); overflow-wrap:anywhere; }
+[data-cm-density="compact"] { --cm-density-min:36px; --cm-density-pad:var(--cm-space-1); }
+[data-cm-density="standard"] { --cm-density-min:44px; --cm-density-pad:var(--cm-space-2); }
+[data-cm-density="comfortable"] { --cm-density-min:52px; --cm-density-pad:var(--cm-space-3); }
+@media (any-pointer:coarse) { [data-cm-density] .cm-density-row { min-block-size:max(44px,var(--cm-density-min)); } }
+
+/* Native workspace primitives; no framework dependency. */
+.cm-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:var(--cm-space-2); padding:0; list-style:none; color:var(--cm-fg-secondary); font-size:var(--cm-text-s); }
+.cm-breadcrumb a { color:var(--cm-fg-default); text-decoration:underline; }
+.cm-tabs { display:flex; flex-wrap:wrap; gap:var(--cm-space-1); border-block-end:1px solid var(--cm-border-default); }
+.cm-tab { appearance:none; font:inherit; color:var(--cm-fg-secondary); background:transparent; border:0; border-block-end:2px solid transparent; padding:var(--cm-space-2) var(--cm-space-3); min-block-size:44px; cursor:pointer; }
+.cm-tab[aria-selected="true"] { border-block-end-color:var(--cm-fg-accent); color:var(--cm-fg-default); font-weight:600; }
+.cm-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:var(--cm-space-2); }
+.cm-pagination .cm-btn { min-block-size:44px; }
+.cm-dialog { color:var(--cm-fg-default); background:var(--cm-bg-surface); border:1px solid var(--cm-border-strong); border-radius:var(--cm-radius-m); padding:var(--cm-space-5); inline-size:min(36rem,calc(100% - 2rem)); max-block-size:calc(100% - 2rem); overflow:auto; }
+.cm-dialog::backdrop { background: color-mix(in srgb,var(--cm-fg-default) 35%,transparent); }
+.cm-timeline { list-style:none; padding:0; margin:0; }
+.cm-timeline li { border-inline-start:2px solid var(--cm-border-default); padding:var(--cm-space-2) var(--cm-space-4); overflow-wrap:anywhere; }
+.cm-scroll-region { max-inline-size:100%; overflow-x:auto; }
+.cm-skeleton { block-size:1em; background:var(--cm-bg-sunken); border-radius:var(--cm-radius-s); }
+.cm-density-row > * { min-inline-size:0; }
+.cm-tab:focus-visible,.cm-breadcrumb a:focus-visible,.cm-scroll-region:focus-visible { outline:2px solid var(--cm-border-focus); outline-offset:2px; }
+@media (any-pointer:coarse) {
+  .cm-icon-btn { min-inline-size:44px; min-block-size:44px; }
+  .cm-density-row :is(button,a,input,select) { min-block-size:44px; }
+}
+@media (max-width:600px) {
+  .cm-scroll-region { max-inline-size:100%; }
+  .cm-dialog { padding:var(--cm-space-3); }
+}
+
+/* Decorative signature; never the only status indicator. */
+.cm-signature-mark { background: var(--cm-brand-signature); }

@@ -11,6 +11,7 @@ require get_template_directory() . '/article.php';
 require get_template_directory() . '/blocks.php';
 require get_template_directory() . '/history.php';
 require get_template_directory() . '/seo.php';
+require get_template_directory() . '/link-cards.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -26,10 +27,18 @@ add_action('after_setup_theme', function () {
 
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('axis-navigation', get_theme_file_uri('assets/navigation.js'), array(), wp_get_theme()->get('Version'), true);
-    wp_enqueue_style('axis', get_stylesheet_uri(), array(), wp_get_theme()->get('Version'));
+    $version = wp_get_theme()->get('Version');
+    wp_enqueue_script('axis-appearance', get_theme_file_uri('assets/appearance.js'), array(), $version, false);
+    wp_enqueue_style('axis-cuemark-tokens', get_theme_file_uri('assets/tokens.css'), array(), '00.0.133');
+    wp_enqueue_style('axis-cuemark-components', get_theme_file_uri('assets/components.css'), array('axis-cuemark-tokens'), '00.0.133');
+    wp_enqueue_style('axis', get_stylesheet_uri(), array('axis-cuemark-components'), $version);
     $settings = axis_front_settings();
     $rules = array();
+    $has_saved_typography = get_option('axis_studio_state', false) !== false;
     foreach ($settings['typography'] as $tag => $stack) {
+        if (!$has_saved_typography && !isset($_GET['axis_draft']) && $stack === axis_defaults()['typography'][$tag]) {
+            continue; // The baseline stack follows the Publication profile.
+        }
         $rules[] = '.axis-main ' . $tag . '{font-family:' . axis_font_css($stack) . '}';
     }
     wp_add_inline_style('axis', implode("\n", $rules));

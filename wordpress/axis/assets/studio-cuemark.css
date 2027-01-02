@@ -1,0 +1,15 @@
+.axis-studio {font-family:var(--cm-font-ui);color:var(--cm-fg-default);container-type:inline-size}
+.axis-studio h1,.axis-studio h2 {letter-spacing:-.025em}
+.axis-studio .button {min-height:36px;border-radius:0}
+.axis-studio .button-primary {background:var(--cm-bg-accent);border-color:var(--cm-bg-accent);color:var(--cm-fg-on-accent)}
+.axis-studio .button-primary:hover {background:var(--cm-bg-accent-hover);color:var(--cm-fg-on-accent)}
+.axis-studio :focus-visible {outline:2px solid var(--cm-border-focus);outline-offset:3px}
+.axis-studio textarea,.axis-studio select {max-width:100%}
+.axis-studio .notice-error {background:var(--cm-status-error-bg);color:var(--cm-status-error-fg);border-inline-start-color:var(--cm-status-error-border)}
+.axis-studio .notice-success {background:var(--cm-status-success-bg);color:var(--cm-status-success-fg);border-inline-start-color:var(--cm-status-success-border)}
+.axis-review {padding-block:var(--cm-space-4);border-block:1px solid var(--cm-border-default)}
+.axis-review dl,.axis-review dd {margin-inline:0;overflow-wrap:anywhere}
+.axis-history-scroll {overflow:auto}
+@media (pointer:coarse),(max-width:600px) {
+ .axis-studio .button,.axis-studio select {min-height:44px}
+}

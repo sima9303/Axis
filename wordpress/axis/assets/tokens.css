@@ -1,0 +1,347 @@
+/* Cuemark tokens 00.0.133
+   primitive（生値）→ semantic（役割）の2層。
+   コンポーネントは semantic だけを参照する。命名は --cm-{要素}-{役割}-{状態} */
+/* Axis palette levels. 100–300 surfaces; 400–600 boundaries; 700–800 strong signals; 900–1000 foregrounds.
+   Neutral 700/800 are compatible secondary-text roles. Scale preview selectors set only scale primitives. */
+:root, [data-cm-scale="light"] {
+  --cm-neutral-100: #ffffff;
+  --cm-neutral-200: #f5f5f5;
+  --cm-neutral-300: #eeeeee;
+  --cm-neutral-400: #e0e0e0;
+  --cm-neutral-500: #b4b4b4;
+  --cm-neutral-600: #8c8c8c;
+  --cm-neutral-700: #686863;
+  --cm-neutral-800: #62625e;
+  --cm-neutral-900: #444444;
+  --cm-neutral-1000: #242424;
+  --cm-red-100: #fff7f6;
+  --cm-red-200: #fcebe9;
+  --cm-red-300: #f9d9d5;
+  --cm-red-400: #efbab4;
+  --cm-red-500: #d87d72;
+  --cm-red-600: #bf5a51;
+  --cm-red-700: #a43b35;
+  --cm-red-800: #8c302b;
+  --cm-red-900: #782c27;
+  --cm-red-1000: #4b1715;
+  --cm-orange-100: #fff7ed;
+  --cm-orange-200: #ffeddc;
+  --cm-orange-300: #fbdcc0;
+  --cm-orange-400: #f8c89d;
+  --cm-orange-500: #f4aa68;
+  --cm-orange-600: #f28c3b;
+  --cm-orange-700: #b9631e;
+  --cm-orange-800: #a65a16;
+  --cm-orange-900: #9a4e0b;
+  --cm-orange-1000: #623105;
+  --cm-green-100: #f1f9f3;
+  --cm-green-200: #e2f2e7;
+  --cm-green-300: #cde7d4;
+  --cm-green-400: #a9d2b5;
+  --cm-green-500: #79b38b;
+  --cm-green-600: #438564;
+  --cm-green-700: #306e50;
+  --cm-green-800: #275c43;
+  --cm-green-900: #205338;
+  --cm-green-1000: #153924;
+  --cm-blue-100: #f2f7fd;
+  --cm-blue-200: #e3effb;
+  --cm-blue-300: #d0e3f7;
+  --cm-blue-400: #b4cdea;
+  --cm-blue-500: #87add8;
+  --cm-blue-600: #537fae;
+  --cm-blue-700: #3f6b9d;
+  --cm-blue-800: #315a8b;
+  --cm-blue-900: #244c7a;
+  --cm-blue-1000: #193651;
+}
+:root[data-theme="dark"], [data-cm-scale="dark"] {
+  --cm-neutral-100: #171717;
+  --cm-neutral-200: #222222;
+  --cm-neutral-300: #292929;
+  --cm-neutral-400: #383838;
+  --cm-neutral-500: #555555;
+  --cm-neutral-600: #787878;
+  --cm-neutral-700: #a1a19c;
+  --cm-neutral-800: #b6b6b0;
+  --cm-neutral-900: #d4d4d0;
+  --cm-neutral-1000: #ededeb;
+  --cm-red-100: #281918;
+  --cm-red-200: #3a211f;
+  --cm-red-300: #4b2724;
+  --cm-red-400: #683833;
+  --cm-red-500: #955047;
+  --cm-red-600: #ce7066;
+  --cm-red-700: #ff9a90;
+  --cm-red-800: #ffb2a8;
+  --cm-red-900: #ffc2bb;
+  --cm-red-1000: #ffddd8;
+  --cm-orange-100: #2c2018;
+  --cm-orange-200: #3e2a1c;
+  --cm-orange-300: #533620;
+  --cm-orange-400: #714827;
+  --cm-orange-500: #a26733;
+  --cm-orange-600: #e18c42;
+  --cm-orange-700: #ffa45d;
+  --cm-orange-800: #ffbc83;
+  --cm-orange-900: #ffd3ae;
+  --cm-orange-1000: #ffe9d3;
+  --cm-green-100: #18271e;
+  --cm-green-200: #20392a;
+  --cm-green-300: #2a4936;
+  --cm-green-400: #345e45;
+  --cm-green-500: #3f7958;
+  --cm-green-600: #4b9d74;
+  --cm-green-700: #6ac58c;
+  --cm-green-800: #8bd8a6;
+  --cm-green-900: #b3e6c5;
+  --cm-green-1000: #def6e6;
+  --cm-blue-100: #172538;
+  --cm-blue-200: #20354e;
+  --cm-blue-300: #2a4564;
+  --cm-blue-400: #365b85;
+  --cm-blue-500: #4977aa;
+  --cm-blue-600: #6291d1;
+  --cm-blue-700: #83b5f2;
+  --cm-blue-800: #a2c8ff;
+  --cm-blue-900: #c0d9ff;
+  --cm-blue-1000: #e0edff;
+}
+
+:root {
+  /* Bookmark legacy primitives (retained for opt-in compatibility) */
+  --cm-paper-50: #fffdf6;
+  --cm-paper-100: #fbf6ea;
+  --cm-paper-200: #f3ead8;
+  --cm-ink-900: #292019;
+  --cm-ink-700: #4c3f31;
+  --cm-ink-500: #6f5f4c;
+  --cm-wood-700: #5d3f27;
+  --cm-wood-500: #7d5836;
+  --cm-shu-600: #8c3b2c;
+  --cm-shu-500: #a34a36;
+  --cm-gold-600: #8a6414;
+  --cm-teal-600: #1f6f6b;
+
+  /* Axis standard: neutral surfaces, signal red and restrained orange. */
+  --cm-axis-white: #ffffff;
+  --cm-axis-surface: #f5f5f5;
+  --cm-axis-ink: #242424;
+  --cm-axis-muted: #62625e;
+  --cm-axis-line: #e0e0e0;
+  --cm-axis-signal: #a43b35;
+  --cm-axis-signal-bright: #e34f45;
+  --cm-axis-orange: #f28c3b;
+  --cm-axis-signal-ink: #211b17;
+  --cm-signal-orange: var(--cm-orange-600);
+
+  /* Brand identity, independent of functional/status colors. */
+  --cm-brand-signature: var(--cm-axis-signal-bright);
+  --cm-brand-navy: #1b345d;
+  --cm-brand-navy-hover: #19304f;
+  --cm-brand-navy-adaptive: #b4cdea;
+  --cm-brand-navy-adaptive-hover: #87add8;
+  /* semantic: Axis / Graphite light */
+  --cm-bg-desk: var(--cm-neutral-100);
+  --cm-bg-surface: var(--cm-neutral-200);
+  --cm-bg-raised: var(--cm-neutral-100);
+  --cm-bg-sunken: var(--cm-neutral-300);
+  --cm-bg-hover: rgba(36, 36, 36, 0.06);
+  --cm-bg-active: rgba(36, 36, 36, 0.12);
+  --cm-bg-selected: var(--cm-neutral-400);
+  --cm-bg-accent: var(--cm-neutral-1000);
+  --cm-bg-accent-hover: var(--cm-neutral-900);
+  --cm-fg-default: var(--cm-neutral-1000);
+  --cm-fg-secondary: var(--cm-neutral-800);
+  --cm-fg-subtle: var(--cm-neutral-700);
+  --cm-fg-on-accent: #ffffff;
+  /* Destructive action uses the signal-red scale independently of product accent. */
+  --cm-action-danger-bg: var(--cm-red-700);
+  --cm-action-danger-bg-active: var(--cm-red-800);
+  --cm-action-danger-fg: #ffffff;
+  --cm-fg-accent: var(--cm-neutral-1000);
+  --cm-action-danger-text: var(--cm-red-700);
+  --cm-fg-gold: var(--cm-orange-900); /* darker orange for legible text/status */
+  --cm-border-default: var(--cm-neutral-400);
+  --cm-layer-01: var(--cm-bg-surface); --cm-layer-02: var(--cm-bg-raised);
+  --cm-on-surface: var(--cm-fg-default); --cm-on-accent: var(--cm-fg-on-accent);
+  --cm-border-strong: var(--cm-neutral-600);
+  --cm-border-focus: var(--cm-blue-700);
+  --cm-shadow-raised: 0 4px 14px rgba(20, 29, 40, 0.08), 0 1px 3px rgba(20,29,40,0.06);
+  /* Translucent plate only for contextual controls, never a default content surface.
+     Flat plate over the background; no refraction, specular highlight or saturation boost.
+     Opacity floor 0.84 keeps contrast over arbitrary backgrounds. */
+  --cm-plate-bg: rgba(253, 253, 251, 0.84);
+  --cm-plate-border: rgba(36, 36, 36, 0.13);
+  --cm-plate-blur: blur(12px);
+  /* deprecated: --cm-glass-* compatibility aliases; use --cm-plate-* in new code. */
+  --cm-glass-bg: var(--cm-plate-bg);
+  --cm-glass-border: var(--cm-plate-border);
+  --cm-glass-blur: var(--cm-plate-blur);
+  --cm-glass-highlight: inset 0 0 0 transparent;
+  --cm-shadow-panel: 0 12px 40px rgba(20, 29, 40, 0.11);
+
+  /* Functional states: semantic role triples. Never communicate status through hue alone. */
+  --cm-status-error-bg: var(--cm-red-100);
+  --cm-status-error-fg: var(--cm-red-900);
+  --cm-status-error-border: var(--cm-red-600);
+  --cm-status-warning-bg: var(--cm-orange-100);
+  --cm-status-warning-fg: var(--cm-orange-900);
+  --cm-status-warning-border: var(--cm-orange-700);
+  --cm-status-success-bg: var(--cm-green-100);
+  --cm-status-success-fg: var(--cm-green-900);
+  --cm-status-success-border: var(--cm-green-600);
+  --cm-status-info-bg: var(--cm-blue-100);
+  --cm-status-info-fg: var(--cm-blue-900);
+  --cm-status-info-border: var(--cm-blue-600);
+
+  /* spacing / radius / motion / type（4px刻み） */
+  --cm-density-min: 44px; --cm-density-pad: var(--cm-space-2);
+  --cm-space-1: 4px; --cm-space-2: 8px; --cm-space-3: 12px; --cm-space-4: 16px;
+  --cm-space-5: 20px; --cm-space-6: 24px; --cm-space-8: 32px; --cm-space-10: 40px;
+  --cm-radius-s: 6px; --cm-radius-m: 6px; --cm-radius-l: 12px; --cm-radius-xl: 16px; /* Geist素材プリセット */
+  --cm-motion-fast: 120ms; --cm-motion-base: 210ms; --cm-motion-slow: 340ms;
+  --cm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cm-font-display: "Space Grotesk", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --cm-font-ui: "IBM Plex Sans", "Noto Sans JP", "Segoe UI", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --cm-font-body: var(--cm-font-ui);
+  --cm-font-mono: "DM Mono", "SFMono-Regular", Consolas, "Noto Sans JP", "Yu Gothic", ui-monospace, monospace;
+  --cm-font-serif: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --cm-text-xs: 11.5px; --cm-text-s: 12.5px; --cm-text-m: 13.5px; --cm-text-l: 15px;
+  --cm-text-xl: 19px; --cm-text-display: 28px;
+  --cm-leading-body: 1.75;
+  --cm-measure: 38em; /* 読み物の行長上限 */
+}
+
+:root[data-theme="dark"] {
+  /* Axis dark; higher surfaces are subtly brighter. */
+  --cm-bg-desk: var(--cm-neutral-100);
+  --cm-bg-surface: var(--cm-neutral-200);
+  --cm-bg-raised: var(--cm-neutral-300);
+  --cm-bg-sunken: #111111;
+  --cm-bg-hover: rgba(237, 237, 235, 0.08);
+  --cm-bg-active: rgba(237, 237, 235, 0.14);
+  --cm-bg-selected: var(--cm-neutral-400);
+  --cm-bg-accent: var(--cm-neutral-1000);
+  --cm-bg-accent-hover: var(--cm-neutral-900);
+  --cm-fg-default: var(--cm-neutral-1000);
+  --cm-fg-secondary: var(--cm-neutral-800);
+  --cm-fg-subtle: var(--cm-neutral-700);
+  --cm-fg-on-accent: #242424;
+  --cm-action-danger-fg: var(--cm-axis-signal-ink);
+  --cm-fg-accent: var(--cm-neutral-1000);
+  --cm-action-danger-text: var(--cm-red-700);
+  --cm-signal-orange: var(--cm-orange-700);
+  --cm-fg-gold: var(--cm-orange-700);
+  --cm-border-default: var(--cm-neutral-400);
+  --cm-layer-01: var(--cm-bg-surface); --cm-layer-02: var(--cm-bg-raised);
+  --cm-on-surface: var(--cm-fg-default); --cm-on-accent: var(--cm-fg-on-accent);
+  --cm-border-strong: var(--cm-neutral-600);
+  --cm-border-focus: var(--cm-blue-700);
+  --cm-shadow-raised: 0 4px 14px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0,0,0,0.24);
+  --cm-plate-bg: rgba(25, 32, 47, 0.84);
+  --cm-plate-border: rgba(218, 232, 255, 0.19);
+  /* deprecated: --cm-glass-* compatibility aliases; use --cm-plate-* in new code. */
+  --cm-glass-bg: var(--cm-plate-bg);
+  --cm-glass-border: var(--cm-plate-border);
+  --cm-glass-blur: var(--cm-plate-blur);
+  --cm-glass-highlight: inset 0 0 0 transparent;
+  --cm-shadow-panel: 0 16px 42px rgba(0, 0, 0, 0.36);
+}
+
+/* Opt-in Deep Navy; default Graphite. Theme, profile and input are independent. */
+:root[data-palette="navy"]:not([data-theme="dark"]) {
+  --cm-bg-accent: var(--cm-brand-navy);
+  --cm-bg-accent-hover: var(--cm-brand-navy-hover);
+  --cm-fg-accent: var(--cm-brand-navy);
+  --cm-fg-on-accent: #ffffff;
+}
+:root[data-palette="navy"][data-theme="dark"] {
+  --cm-bg-accent: var(--cm-brand-navy-adaptive);
+  --cm-bg-accent-hover: var(--cm-brand-navy-adaptive-hover);
+  --cm-fg-accent: var(--cm-brand-navy-adaptive);
+  --cm-fg-on-accent: #1b345d;
+}
+
+/* Optional legacy Bookmark palette. No time-based behavior. */
+:root[data-palette="bookmark"]:not([data-theme="dark"]) {
+    /* Bookmark light (legacy) */
+  --cm-bg-desk: #e3d7bd;
+  --cm-bg-surface: var(--cm-paper-100);
+  --cm-bg-raised: var(--cm-paper-50);
+  --cm-bg-sunken: #efe4cb;
+  --cm-bg-hover: rgba(93, 63, 39, 0.08);
+  --cm-bg-active: rgba(93, 63, 39, 0.14);
+  --cm-bg-selected: rgba(140, 59, 44, 0.12);
+  --cm-bg-accent: var(--cm-shu-600);
+  --cm-bg-accent-hover: #7c3326;
+  --cm-fg-default: var(--cm-ink-900);
+  --cm-fg-secondary: var(--cm-ink-700);
+  --cm-fg-subtle: var(--cm-ink-500);
+  --cm-fg-on-accent: #fdf6e9;
+  --cm-fg-accent: var(--cm-shu-600);
+  --cm-action-danger-text: var(--cm-shu-600);
+  --cm-fg-gold: var(--cm-gold-600);
+  --cm-border-default: rgba(84, 64, 42, 0.14);
+  --cm-layer-01: var(--cm-paper-100); --cm-layer-02: var(--cm-paper-50); --cm-on-surface: var(--cm-ink-900); --cm-on-accent: #fdf6e9; /* Carbonレイヤー/Material対 */
+  --cm-border-strong: rgba(84, 64, 42, 0.34);
+  --cm-border-focus: var(--cm-teal-600);
+  --cm-shadow-raised: 0 8px 22px rgba(62, 42, 22, 0.16), 0 1px 4px rgba(62, 42, 22, 0.12);
+  /* 半透明プレート: 手がかり層（Spine Bar/未保存バー/ヘッダー）専用。本文には使わない。
+     Bookmark旧配色は互換のため従来値を維持する（彩度強調とハイライト含む）。 */
+  --cm-plate-bg: rgba(248, 250, 252, 0.55);
+  --cm-plate-border: rgba(255, 255, 255, 0.65);
+  --cm-plate-highlight: inset 0 1px 0 rgba(255,255,255,0.8), inset 0 -1px 0 rgba(120,140,160,0.18);
+  --cm-plate-blur: blur(14px) saturate(1.4);
+  /* deprecated: --cm-glass-* compatibility aliases; use --cm-plate-* in new code. */
+  --cm-glass-bg: var(--cm-plate-bg);
+  --cm-glass-border: var(--cm-plate-border);
+  --cm-glass-blur: var(--cm-plate-blur);
+  --cm-glass-highlight: var(--cm-plate-highlight);
+  --cm-shadow-panel: 0 18px 44px rgba(62, 42, 22, 0.22), 0 3px 10px rgba(62, 42, 22, 0.14);
+  --cm-signal-orange: var(--cm-gold-600);
+}
+:root[data-palette="bookmark"][data-theme="dark"] {
+  /* Bookmark dark (legacy) */
+  --cm-bg-desk: #14100d;
+  --cm-bg-surface: #211a15;
+  --cm-bg-raised: #2c231b;
+  --cm-bg-sunken: #191410;
+  --cm-bg-hover: rgba(240, 230, 212, 0.08);
+  --cm-bg-active: rgba(240, 230, 212, 0.14);
+  --cm-bg-selected: rgba(224, 138, 109, 0.16);
+  --cm-bg-accent: var(--cm-shu-500);
+  --cm-bg-accent-hover: #b2543e;
+  --cm-fg-default: #f0e6d4;
+  --cm-fg-secondary: #d8c8ab;
+  --cm-fg-subtle: #b3a184;
+  --cm-fg-accent: #eda07f;
+  --cm-action-danger-text: #eda07f;
+  --cm-fg-gold: #d9ae5f;
+  --cm-border-default: rgba(240, 230, 212, 0.12);
+  --cm-layer-01: #211a15; --cm-layer-02: #2c231b; --cm-on-surface: #f0e6d4; --cm-on-accent: #fdf6e9;
+  --cm-border-strong: rgba(240, 230, 212, 0.3);
+  --cm-border-focus: #6fc7c0;
+  --cm-shadow-raised: 0 8px 22px rgba(0, 0, 0, 0.42), 0 1px 4px rgba(0, 0, 0, 0.35);
+  /* Bookmark旧配色は互換のため従来値を維持する（彩度強調とハイライト含む）。 */
+  --cm-plate-bg: rgba(30, 38, 48, 0.5);
+  --cm-plate-border: rgba(190, 215, 235, 0.28);
+  --cm-plate-highlight: inset 0 1px 0 rgba(220,238,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.3);
+  --cm-shadow-panel: 0 18px 44px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.4);
+  --cm-fg-on-accent: #fdf6e9;
+  --cm-signal-orange: #d9ae5f;
+  --cm-plate-blur: blur(14px) saturate(1.4);
+  /* deprecated: --cm-glass-* compatibility aliases; use --cm-plate-* in new code. */
+  --cm-glass-bg: var(--cm-plate-bg);
+  --cm-glass-border: var(--cm-plate-border);
+  --cm-glass-blur: var(--cm-plate-blur);
+  --cm-glass-highlight: var(--cm-plate-highlight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cm-motion-fast: 0ms;
+    --cm-motion-base: 0ms;
+    --cm-motion-slow: 0ms;
+  }
+}

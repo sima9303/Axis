@@ -8,6 +8,11 @@ add_action('admin_menu', function () {
     if (!$screen) {
         return;
     }
+    add_action('admin_print_styles-' . $screen, function () {
+        wp_enqueue_style('axis-cuemark-tokens', get_theme_file_uri('assets/tokens.css'), array(), '00.0.133');
+        wp_enqueue_style('axis-studio-cuemark', get_theme_file_uri('assets/studio-cuemark.css'),
+            array('axis-cuemark-tokens'), wp_get_theme()->get('Version'));
+    });
     add_action('admin_print_scripts-' . $screen, function () {
         wp_enqueue_script('axis-studio', get_theme_file_uri('assets/studio.js'), array(), wp_get_theme()->get('Version'), true);
     });
@@ -188,7 +193,7 @@ function axis_studio() {
     }
     $export = wp_json_encode($export_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     ?>
-    <div class="wrap">
+    <div class="wrap axis-studio" data-cm-style="business" data-cm-profile="standard">
         <h1>Axis Studio</h1>
         <p><a class="button" href="<?php echo esc_url(add_query_arg('path', '/patterns', admin_url('site-editor.php'))); ?>">サイトエディターでヘッダー・フッターを編集</a></p>
         <p>標準に戻すには、サイトエディターの「パターン」から対象のテンプレートパーツを選び、メニューの「カスタマイズをクリア」を使います。</p>
@@ -199,7 +204,7 @@ function axis_studio() {
         <?php if ($notice) { ?><div class="notice notice-success"><p><?php echo esc_html($notice); ?></p></div><?php } ?>
         <?php if ($error && $submitted_json === null) { ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php } ?>
         <?php if ($draft_token) { ?>
-            <section aria-labelledby="axis-review-title">
+            <section class="axis-review" aria-labelledby="axis-review-title">
                 <h2 id="axis-review-title">公開設定への変更を確認</h2>
                 <p role="status"><?php echo esc_html($changes ? sprintf('%d件の変更・未適用', count($changes)) : '変更なし'); ?></p>
                 <?php if ($conflict) { ?><p role="alert"><?php echo esc_html($error); ?></p><?php } ?>

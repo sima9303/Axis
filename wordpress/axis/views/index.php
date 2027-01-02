@@ -12,7 +12,8 @@
     </section>
     <?php the_posts_pagination();
 } else { ?>
-    <p>表示できる記事がありません。</p>
+    <p><?php echo is_404() ? 'ページが移動したか、URLが変更された可能性があります。' : '条件に一致する記事が見つかりませんでした。'; ?></p>
+    <p><a href="<?php echo esc_url(home_url('/')); ?>">ホームへ戻る</a></p>
     <?php get_search_form();
 }
 
